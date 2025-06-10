@@ -12,6 +12,8 @@ jobs:
     steps:
       - name: Checkout portfolio repo
         uses: actions/checkout@v3
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
