@@ -2,7 +2,7 @@ const fs = require("fs");
 const { execSync } = require("child_process");
 const path = require("path");
 
-const username = "Caleb Fynewever"; // Your git author name (exactly as in commits)
+const username = "Caleb Fynewever";
 const repos = [
   "2025-Reefscape",
   "2024-Crescendo",
