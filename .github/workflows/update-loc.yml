@@ -25,8 +25,11 @@ jobs:
 
       - name: Clone your other GitHub repos
         run: |
-          git clone https://github.com/frc2052/2024-Crescendo.git
           git clone https://github.com/frc2052/2025-Reefscape.git
+          git clone https://github.com/frc2052/2024-Crescendo.git
+          git clone https://github.com/frc2052/2023-ChargedUp.git
+          git clone https://github.com/caleb-fynewever/CKCSRSI.git
+          git clone https://github.com/caleb-fynewever/FRCNeoSwerve.git
 
       - name: Generate loc.json
         run: node scripts/generateLOC.js

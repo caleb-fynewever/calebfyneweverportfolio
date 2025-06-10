@@ -3,7 +3,13 @@ const { execSync } = require("child_process");
 const path = require("path");
 
 const username = "Caleb Fynewever"; // Your git author name (exactly as in commits)
-const repos = ["2024-Crescendo", "2025-Reefscape"]; // Folders or remote URLs
+const repos = [
+  "2025-Reefscape",
+  "2024-Crescendo",
+  "2023-ChargedUp",
+  "CKCSRSI",
+  "FRCNeoSwerve",
+]; // Folders or remote URLs
 
 let totalAdditions = 0;
 
