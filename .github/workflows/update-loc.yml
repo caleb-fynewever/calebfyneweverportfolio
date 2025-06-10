@@ -33,4 +33,4 @@ jobs:
           git config --global user.email "actions@github.com"
           git add public/loc.json
           git commit -m "Update LOC" || echo "No changes"
-          git push
+          git push https://x-access-token:${{ secrets.PAT }}@github.com/caleb-fynewever/calebfyneweverportfolio.git HEAD:main
