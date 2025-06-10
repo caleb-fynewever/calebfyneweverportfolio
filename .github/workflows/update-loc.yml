@@ -1,0 +1,37 @@
+name: Update LOC Data
+
+on:
+  schedule:
+    - cron: "0 0 * * 0" # Every Sunday at midnight
+  workflow_dispatch: # Allow manual trigger
+
+jobs:
+  update-loc:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout portfolio repo
+        uses: actions/checkout@v3
+
+      - name: Clone your source repos
+        run: |
+          git clone https://github.com/frc2052/2024-Crescendo.git
+          git clone https://github.com/frc2052/2025-Reefscape.git
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install python3-pip -y
+          pip3 install gitfame
+
+      - name: Generate LOC JSON
+        run: node scripts/generateLOC.js
+
+      - name: Commit and push updated LOC data
+        run: |
+          git config --global user.email "caleb.fynewever@team2052.com"
+          git config --global user.name "Caleb Fynewever"
+          git add public/loc.json
+          git commit -m "Update LOC data"
+          git push
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

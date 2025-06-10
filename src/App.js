@@ -1,5 +1,6 @@
-import logo from './logo.svg';
-import './App.css';
+import logo from "./logo.svg";
+import "./App.css";
+import LinesOfCodeCounter from "./LinesOfCodeCounter";
 
 function App() {
   return (
@@ -17,6 +18,12 @@ function App() {
         >
           Learn React
         </a>
+        <img
+          src="https://github-readme-stats.vercel.app/api?username=caleb-fynewever&show_icons=true"
+          alt="GitHub stats"
+        />
+
+        <LinesOfCodeCounter />
       </header>
     </div>
   );
