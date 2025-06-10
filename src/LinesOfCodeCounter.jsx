@@ -6,21 +6,15 @@ function LinesOfCodeCounter() {
   useEffect(() => {
     fetch("/loc.json")
       .then((res) => res.json())
-      .then((data) => setLoc(data.linesOfCode))
-      .catch((err) => console.error("Failed to load LOC data:", err));
+      .then((data) => setLoc(data.linesOfCode));
   }, []);
 
   return (
-    <div className="text-center mt-4 text-lg">
-      {loc !== null ? (
-        <p>
-          I’ve written <strong>{loc.toLocaleString()}</strong> lines of code
-          across my GitHub projects.
-        </p>
-      ) : (
-        <p>Loading line count...</p>
-      )}
-    </div>
+    <p>
+      {loc !== null
+        ? `I've written ${loc.toLocaleString()} lines of code!`
+        : "Loading..."}
+    </p>
   );
 }
 

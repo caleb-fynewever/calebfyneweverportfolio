@@ -1,39 +1,36 @@
-name: Update LOC Data
+name: Update LOC
 
 on:
+  workflow_dispatch:
   schedule:
-    - cron: "0 0 * * 0" # Every Sunday at midnight
-  workflow_dispatch: # Allow manual trigger
+    - cron: "0 0 * * 0"
 
 jobs:
   update-loc:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout portfolio repo
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v3
 
-      - name: Clone your source repos
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Clone your other GitHub repos
         run: |
           git clone https://github.com/frc2052/2024-Crescendo.git
           git clone https://github.com/frc2052/2025-Reefscape.git
 
-      - name: Set up Python and install gitfame
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.x"
-
-      - name: Install gitfame
-        run: pip install gitfame
-
-      - name: Generate LOC JSON
+      - name: Generate loc.json
         run: node scripts/generateLOC.js
 
-      - name: Commit and push updated LOC data
+      - name: Commit and push
         run: |
-          git config --global user.email "caleb.fynewever@team2052.com"
-          git config --global user.name "Caleb Fynewever"
+          git config --global user.name "GitHub Action"
+          git config --global user.email "actions@github.com"
           git add public/loc.json
-          git commit -m "Update LOC data"
+          git commit -m "Update LOC" || echo "No changes"
           git push
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

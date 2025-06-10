@@ -1,28 +1,40 @@
-const { execSync } = require("child_process");
 const fs = require("fs");
+const { execSync } = require("child_process");
+const path = require("path");
 
-const repos = ["2024-Crescendo", "2025-Reefscape"]; // Replace with your actual repo folder names
-const username = "Caleb Fynewever"; // Use your Git commit name (check with `git log`)
+const username = "Caleb Fynewever"; // Your git author name (exactly as in commits)
+const repos = ["2024-Crescendo", "2025-Reefscape"]; // Folders or remote URLs
 
-let totalLOC = 0;
+let totalAdditions = 0;
 
 repos.forEach((repo) => {
+  const isRemote = repo.startsWith("https://");
+  const folder = isRemote ? path.basename(repo, ".git") : repo;
+
+  if (isRemote && !fs.existsSync(folder)) {
+    console.log(`Cloning ${repo}...`);
+    execSync(`git clone ${repo}`, { stdio: "inherit" });
+  }
+
   try {
-    const output = execSync(
-      `cd ${repo} && gitfame --format csv --include "${username}"`,
-      {
-        encoding: "utf-8",
-      }
+    const log = execSync(
+      `cd ${folder} && git log --author="${username}" --pretty=tformat: --numstat`,
+      { encoding: "utf-8" }
     );
-    const lines = output.split("\n")[1]?.split(",")[1]; // 2nd row, 2nd col = LOC
-    totalLOC += parseInt(lines || 0);
-  } catch (err) {
-    console.error(`Error in ${repo}:`, err.message);
+
+    const additions = log
+      .split("\n")
+      .map((line) => parseInt(line.split("\t")[0]))
+      .filter((n) => !isNaN(n))
+      .reduce((sum, n) => sum + n, 0);
+
+    console.log(`+${additions} lines in ${folder}`);
+    totalAdditions += additions;
+  } catch (e) {
+    console.error(`Error in ${folder}: ${e.message}`);
   }
 });
 
-fs.writeFileSync(
-  "public/loc.json",
-  JSON.stringify({ linesOfCode: totalLOC }, null, 2)
-);
-console.log(`Total lines of code: ${totalLOC}`);
+const output = { linesOfCode: totalAdditions };
+fs.writeFileSync("public/loc.json", JSON.stringify(output, null, 2));
+console.log(`✅ Total LOC: ${totalAdditions}`);
