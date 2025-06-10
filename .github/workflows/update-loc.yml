@@ -17,11 +17,13 @@ jobs:
           git clone https://github.com/frc2052/2024-Crescendo.git
           git clone https://github.com/frc2052/2025-Reefscape.git
 
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install python3-pip -y
-          pip3 install gitfame
+      - name: Set up Python and install gitfame
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install gitfame
+        run: pip install gitfame
 
       - name: Generate LOC JSON
         run: node scripts/generateLOC.js
