@@ -1,6 +1,7 @@
 {
-  "short_name": "React App",
-  "name": "Create React App Sample",
+  "short_name": "Caleb Fynewever",
+  "name": "Caleb Fynewever Portfolio",
+  "description": "Portfolio website for Caleb Fynewever, showcasing projects and skills.",
   "icons": [
     {
       "src": "favicon.ico",
