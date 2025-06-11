@@ -1,0 +1,16 @@
+.tile {
+  position: relative;
+  background-color: #fff;
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  margin: 0.25rem;
+  width: 45vw;
+  height: 30vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}

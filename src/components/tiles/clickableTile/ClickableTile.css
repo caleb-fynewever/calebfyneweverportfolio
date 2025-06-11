@@ -1,0 +1,16 @@
+.clickable-tile {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+.clickable-tile:hover {
+  opacity: 1;
+  transform: scale(1.025);
+  transition: opacity 0.3s ease, transform 0.3s ease, color 0.3s ease;
+}
+
+.clickable-tile-link {
+  text-decoration: none;
+  color: inherit;
+  display: inline-block;
+}

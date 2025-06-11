@@ -1,43 +1,43 @@
 import React from "react";
 import "./ProjectTile.css";
+import ClickableTile from "../tiles/clickableTile/ClickableTile";
 
 export default function ProjectTile({ projectTitle, languages, link }) {
-  //const total = Object.values(languages).reduce((sum, val) => sum + val, 0);
   return (
-    <a
-      href={link}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="project-tile-link"
-    >
-      <div className="project-tile">
-        <h2 className="project-tile-title"> {projectTitle + " ↗"} </h2>
-        <div className="language-bar">
-          {Object.entries(languages).map(([lang, percent]) => (
-            <div
-              key={lang}
-              className="lang-segment"
-              style={{
-                width: `${percent}%`,
-                backgroundColor: getColorForLanguage(lang) || "#ccc",
-              }}
-              title={`${lang}: ${percent}%`}
-            />
-          ))}
-        </div>
-        <ul className="lang-list">
-          {Object.entries(languages).map(([lang, percent]) => (
-            <li key={lang}>
-              <span
-                className="lang-dot"
-                style={{ backgroundColor: getColorForLanguage(lang) || "#ccc" }}
+    <ClickableTile
+      content={
+        <>
+          <h2 className="project-tile-title"> {projectTitle + " ↗"} </h2>
+          <div className="language-bar">
+            {Object.entries(languages).map(([lang, percent]) => (
+              <div
+                key={lang}
+                className="lang-segment"
+                style={{
+                  width: `${percent}%`,
+                  backgroundColor: getColorForLanguage(lang) || "#ccc",
+                }}
+                title={`${lang}: ${percent}%`}
               />
-              {lang} ({percent}%)
-            </li>
-          ))}
-        </ul>
-      </div>
-    </a>
+            ))}
+          </div>
+          <ul className="lang-list">
+            {Object.entries(languages).map(([lang, percent]) => (
+              <li key={lang}>
+                <span
+                  className="lang-dot"
+                  style={{
+                    backgroundColor: getColorForLanguage(lang) || "#ccc",
+                  }}
+                />
+                {lang} ({percent}%)
+              </li>
+            ))}
+          </ul>
+        </>
+      }
+      link={link}
+    />
   );
 }
 

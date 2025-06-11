@@ -11,31 +11,65 @@ function App() {
         justifyContent: "center",
       }}
     >
-      <header className="App-header">
-        <ContentTile title="Lines of Code">
+      <div id="home" className="home-section">
+        <ContentTile title="Lines of Code Written">
           <p>
             <LinesOfCodeCounter />
           </p>
         </ContentTile>
+      </div>
 
+      <div id="projects" className="projects-section">
         <ContentTile title="Projects">
           <ul>
             <li>Portfolio Website</li>
             <li>AprilTag Computer Vision</li>
+            <li>FRC 2052 Robot Code</li>
           </ul>
         </ContentTile>
 
         <ProjectTile
-          projectTitle="Test Project"
-          languages={{ JavaScript: 40, HTML: 40, CSS: 20 }}
+          projectTitle="Portfolio Website"
+          languages={{ JavaScript: 59.3, CSS: 24, HTML: 16.7 }}
+          link={"https://calebfynewever.com/"}
         />
 
         <ProjectTile
-          projectTitle="Robot Project"
+          projectTitle="FRC 2025 Reefscape"
           languages={{ Java: 80, "C++": 20 }}
           link={"https://github.com/frc2052/2025-Reefscape"}
         />
-      </header>
+
+        <ProjectTile
+          projectTitle="CKCSRSI"
+          languages={{ "C++": 67.2, C: 32.8 }}
+          link={"https://github.com/caleb-fynewever/CKCSRSI"}
+        />
+
+        <ProjectTile
+          projectTitle="FRC 2024 Crescendo"
+          languages={{ Java: 95, "C++": 5 }}
+          link={"https://github.com/frc2052/2024-Crescendo"}
+        />
+
+        <ProjectTile
+          projectTitle="AprilTag Detection using OpenCV"
+          languages={{ Python: 100 }}
+          link={"https://github.com/caleb-fynewever/aprilTagOnRaspi"}
+        />
+
+        <ProjectTile
+          projectTitle="FRC 2023 Charged Up"
+          languages={{ Java: 90, "C++": 10 }}
+          link={"https://github.com/frc2052/2023-ChargedUp"}
+        />
+
+        <ProjectTile
+          projectTitle="LED Controller"
+          languages={{ "C++": 84.6, C: 15.4 }}
+          link={"https://github.com/caleb-fynewever/CicadaLEDS"}
+        />
+      </div>
     </div>
   );
 }
