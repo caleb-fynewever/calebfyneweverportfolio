@@ -36,7 +36,7 @@ function App() {
 
         <ProjectTile
           projectTitle="FRC 2025 Reefscape"
-          languages={{ Java: 80, "C++": 20 }}
+          languages={{ Java: 100 }}
           link={"https://github.com/frc2052/2025-Reefscape"}
         />
 
@@ -48,7 +48,7 @@ function App() {
 
         <ProjectTile
           projectTitle="FRC 2024 Crescendo"
-          languages={{ Java: 95, "C++": 5 }}
+          languages={{ Java: 95.6, Python: 3, "C++": 1.2, C: 0.2 }}
           link={"https://github.com/frc2052/2024-Crescendo"}
         />
 
@@ -60,7 +60,7 @@ function App() {
 
         <ProjectTile
           projectTitle="FRC 2023 Charged Up"
-          languages={{ Java: 90, "C++": 10 }}
+          languages={{ Java: 98.6, "C++": 1.2, C: 0.2 }}
           link={"https://github.com/frc2052/2023-ChargedUp"}
         />
 
