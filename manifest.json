@@ -4,17 +4,17 @@
   "description": "Portfolio website for Caleb Fynewever, showcasing projects and skills.",
   "icons": [
     {
-      "src": "favicon.ico",
+      "src": "mountain.ico",
       "sizes": "64x64 32x32 24x24 16x16",
       "type": "image/x-icon"
     },
     {
-      "src": "logo192.png",
+      "src": "mountain128.png",
       "type": "image/png",
-      "sizes": "192x192"
+      "sizes": "128x128"
     },
     {
-      "src": "logo512.png",
+      "src": "mountain512.png",
       "type": "image/png",
       "sizes": "512x512"
     }
