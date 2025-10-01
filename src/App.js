@@ -1,76 +1,28 @@
 import "./App.css";
-import LinesOfCodeCounter from "./LinesOfCodeCounter";
-import ContentTile from "./components/contentTile/ContentTile";
-import ProjectTile from "./components/projectTile/ProjectTile";
+import { BrowserRouter } from "react-router-dom";
+import { Routes } from "react-router-dom";
+import { Route } from "react-router-dom";
+import { Link } from "react-router-dom";
+import Home from "./pages/Home.js";
+import Projects from "./pages/Projects.js";
+import Photos from "./pages/Photos.js";
 
 function App() {
   return (
-    <div
-      className="App"
-      style={{
-        justifyContent: "center",
-      }}
-    >
-      <div id="home" className="home-section">
-        <ContentTile title="Lines of Code Written">
-          <p>
-            <LinesOfCodeCounter />
-          </p>
-        </ContentTile>
-      </div>
-
-      <div id="projects" className="projects-section">
-        <ContentTile title="Projects">
-          <ul>
-            <li>Portfolio Website</li>
-            <li>AprilTag Computer Vision</li>
-            <li>FRC 2052 Robot Code</li>
-          </ul>
-        </ContentTile>
-
-        <ProjectTile
-          projectTitle="Portfolio Website"
-          languages={{ JavaScript: 59.3, CSS: 24, HTML: 16.7 }}
-          link={"https://calebfynewever.com/"}
-        />
-
-        <ProjectTile
-          projectTitle="FRC 2025 Reefscape"
-          languages={{ Java: 100 }}
-          link={"https://github.com/frc2052/2025-Reefscape"}
-        />
-
-        <ProjectTile
-          projectTitle="CKCSRSI"
-          languages={{ "C++": 67.2, C: 32.8 }}
-          link={"https://github.com/caleb-fynewever/CKCSRSI"}
-        />
-
-        <ProjectTile
-          projectTitle="FRC 2024 Crescendo"
-          languages={{ Java: 95.6, Python: 3, "C++": 1.2, C: 0.2 }}
-          link={"https://github.com/frc2052/2024-Crescendo"}
-        />
-
-        <ProjectTile
-          projectTitle="AprilTag Detection using OpenCV"
-          languages={{ Python: 100 }}
-          link={"https://github.com/caleb-fynewever/aprilTagOnRaspi"}
-        />
-
-        <ProjectTile
-          projectTitle="FRC 2023 Charged Up"
-          languages={{ Java: 98.6, "C++": 1.2, C: 0.2 }}
-          link={"https://github.com/frc2052/2023-ChargedUp"}
-        />
-
-        <ProjectTile
-          projectTitle="LED Controller"
-          languages={{ "C++": 84.6, C: 15.4 }}
-          link={"https://github.com/caleb-fynewever/CicadaLEDS"}
-        />
-      </div>
-    </div>
+    <BrowserRouter>
+      <nav>
+        <Link to="/">Home</Link> |{" "}
+        <Link to="/projects">Programming Projects</Link> |{" "}
+        <Link to="/photos">Phototography</Link>{" "}
+      </nav>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/projects" element={<Projects />} />
+        <Route path="/photos" element={<Photos />} />
+        {/* Optional: Add a 404 Not Found page */}
+        <Route path="*" element={<div>404 Not Found</div>} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
