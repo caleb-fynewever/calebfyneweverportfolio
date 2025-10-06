@@ -1,3 +1,5 @@
+name: Deploy Project
+
 on:
   workflow_dispatch:
   pull_request:
