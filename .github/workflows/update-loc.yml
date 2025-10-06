@@ -2,11 +2,7 @@ name: Update LOC
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - "public/loc.json"
+  workflow_call:
 
 jobs:
   update-loc:
