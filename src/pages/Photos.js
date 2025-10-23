@@ -14,10 +14,10 @@ function Projects() {
         </ContentTile>
       </div>
       <a href={testPicture} target="_blank" rel="noreferrer">
-        <img src={testPicture} alt="Logo" />
+        <img src={testPicture} alt="Water" />
       </a>
       <a href={abstactCollagePhoto} target="_blank" rel="noreferrer">
-        <img src={abstactCollagePhoto} alt="Logo" />
+        <img src={abstactCollagePhoto} alt="Abstract Collage" />
       </a>
     </>
   );
