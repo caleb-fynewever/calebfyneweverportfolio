@@ -1,5 +1,5 @@
 import "./Home.css";
-import ContentTile from "../components/contentTile/ContentTile";
+import ContentTile from "../components/tiles/contentTile/ContentTile";
 
 function Home() {
   return (

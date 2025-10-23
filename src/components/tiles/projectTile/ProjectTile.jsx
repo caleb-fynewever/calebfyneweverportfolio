@@ -1,6 +1,6 @@
 import React from "react";
 import "./ProjectTile.css";
-import ClickableTile from "../tiles/clickableTile/ClickableTile";
+import ClickableTile from "../clickableTile/ClickableTile";
 
 export default function ProjectTile({ projectTitle, languages, link }) {
   return (
