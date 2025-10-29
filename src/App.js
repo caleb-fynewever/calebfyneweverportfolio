@@ -10,10 +10,18 @@ import Photos from "./pages/Photos.js";
 function App() {
   return (
     <BrowserRouter>
-      <nav>
-        <Link to="/">Home</Link> |{" "}
-        <Link to="/projects">Programming Projects</Link> |{" "}
-        <Link to="/photos">Phototography</Link>{" "}
+      <nav className="navBar">
+        <ul className="nav-links">
+          <Link className={"link-styles"} to="/">
+            Home
+          </Link>
+          <Link className={"link-styles"} to="/projects">
+            Programming Projects
+          </Link>
+          <Link className={"link-styles"} to="/photos">
+            Phototography
+          </Link>
+        </ul>
       </nav>
       <Routes>
         <Route path="/" element={<Home />} />

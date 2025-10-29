@@ -1,6 +1,6 @@
 import React from "react";
 import "./ContentTile.css"; // Import CSS file
-import Tile from "../tiles/tile/Tile";
+import Tile from "../tile/Tile";
 
 export default function ContentTile({ title, children }) {
   return (

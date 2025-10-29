@@ -1,0 +1,44 @@
+.App {
+  display: flex;
+  min-height: 100vh;
+  max-width: 100vw;
+  padding-top: 48px;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  background-color: #282c34;
+  color: white;
+}
+
+.navBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #333;
+  color: #fff;
+  padding: 0.5rem;
+}
+
+.nav-links {
+  font-family: "Lucida Grande";
+  display: flex;
+  margin: 0;
+}
+
+.link-styles {
+  color: #fff;
+  text-decoration: none;
+  background: #333;
+  border: 2px solid transparent;
+  padding: 0.5rem;
+}
+
+.link-styles:hover {
+  border-radius: 4px;
+  color: #333;
+  background: #d0d0d0;
+  border-radius: 2px solid #d0d0d0;
+  transform: scale(1.025);
+  transition: opacity 0.2s ease, transform 0.2s ease, color 0s ease;
+}

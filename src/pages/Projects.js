@@ -1,6 +1,6 @@
 import "./Projects.css";
-import ContentTile from "../components/contentTile/ContentTile";
-import ProjectTile from "../components/projectTile/ProjectTile";
+import ContentTile from "../components/tiles/contentTile/ContentTile";
+import ProjectTile from "../components/tiles/projectTile/ProjectTile";
 import LinesOfCodeCounter from "../LinesOfCodeCounter";
 
 function Projects() {
