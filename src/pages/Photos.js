@@ -1,6 +1,9 @@
 import "./Photos.css";
 import ContentTile from "../components/tiles/contentTile/ContentTile";
-import testPicture from "../assets/photos/test.jpg";
+import fastShutter from "../assets/photos/FastShutterSpeed.jpg";
+import slowShutter from "../assets/photos/SlowShutterSpeed.png";
+import panning from "../assets/photos/Panning.png";
+import wordProject from "../assets/photos/FinalWordProject.jpg";
 import abstactCollagePhoto from "../assets/photos/AbstractCollage-CF.png";
 import letterProjectPhoto from "../assets/photos/LetterProject-CF.jpg";
 
@@ -14,9 +17,27 @@ function Projects() {
         </ul>
       </ContentTile>
       <div id="photos" className="photos-section">
-        <ContentTile title="Water">
-          <a href={testPicture} target="_blank" rel="noreferrer">
-            <img src={testPicture} alt="Water" />
+        <ContentTile title="Fast Shutter">
+          <a href={fastShutter} target="_blank" rel="noreferrer">
+            <img src={fastShutter} alt="Fast Shutter" />
+          </a>
+        </ContentTile>
+
+        <ContentTile title="Slow Shutter">
+          <a href={slowShutter} target="_blank" rel="noreferrer">
+            <img src={slowShutter} alt="Slow Shutter" />
+          </a>
+        </ContentTile>
+
+        <ContentTile title="Panning">
+          <a href={panning} target="_blank" rel="noreferrer">
+            <img src={panning} alt="Panning" />
+          </a>
+        </ContentTile>
+
+        <ContentTile title="Word Wrap">
+          <a href={wordProject} target="_blank" rel="noreferrer">
+            <img src={wordProject} alt="Word Wrap" />
           </a>
         </ContentTile>
 
