@@ -6,6 +6,7 @@ import panning from "../assets/photos/Panning.png";
 import wordProject from "../assets/photos/FinalWordProject.jpg";
 import abstactCollagePhoto from "../assets/photos/AbstractCollage-CF.png";
 import letterProjectPhoto from "../assets/photos/LetterProject-CF.jpg";
+import cubism from "../assets/photos/Cubism-CF.jpg";
 
 function Projects() {
   return (
@@ -50,6 +51,12 @@ function Projects() {
         <ContentTile title="Letter Project">
           <a href={letterProjectPhoto} target="_blank" rel="noreferrer">
             <img src={letterProjectPhoto} alt="Abstract Collage" />
+          </a>
+        </ContentTile>
+
+        <ContentTile title="Cubism Project">
+          <a href={cubism} target="_blank" rel="noreferrer">
+            <img src={cubism} alt="Cubism" />
           </a>
         </ContentTile>
       </div>
