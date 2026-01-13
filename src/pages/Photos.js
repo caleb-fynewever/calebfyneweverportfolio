@@ -4,11 +4,20 @@ import fastShutter from "../assets/photos/FastShutterSpeed.jpg";
 import slowShutter from "../assets/photos/SlowShutterSpeed.png";
 import panning from "../assets/photos/Panning.png";
 import wordProject from "../assets/photos/FinalWordProject.jpg";
-import abstactCollagePhoto from "../assets/photos/AbstractCollage-CF.png";
+import abstractCollagePhoto from "../assets/photos/AbstractCollage-CF.png";
 import letterProjectPhoto from "../assets/photos/LetterProject-CF.jpg";
 import cubism from "../assets/photos/Cubism-CF.jpg";
+import stationsBears from "../assets/photos/Stations-Bears.jpg";
+import stationsLIght from "../assets/photos/Stations-Light.jpg";
+import stationsSuperman from "../assets/photos/Stations-Superman.jpg";
+import stationsWarp from "../assets/photos/Stations-Warp.jpg";
+import stationsWater from "../assets/photos/Stations-Water.jpg";
+import sizeAndProportionClamp from "../assets/photos/SizeAndProportion-Clamp.jpg";
+import sizeAndProportionDoorMan from "../assets/photos/SizeAndProportion-DoorMan.jpg";
+import albumCoverFront from "../assets/photos/AlbumCoverFront.jpg";
+import albumCoverBack from "../assets/photos/AlbumCoverBack.jpg";
 
-function Projects() {
+function Photos() {
   return (
     <>
       <ContentTile title="Photography">
@@ -43,8 +52,8 @@ function Projects() {
         </ContentTile>
 
         <ContentTile title="Abstract Collage">
-          <a href={abstactCollagePhoto} target="_blank" rel="noreferrer">
-            <img src={abstactCollagePhoto} alt="Abstract Collage" />
+          <a href={abstractCollagePhoto} target="_blank" rel="noreferrer">
+            <img src={abstractCollagePhoto} alt="Abstract Collage" />
           </a>
         </ContentTile>
 
@@ -59,9 +68,62 @@ function Projects() {
             <img src={cubism} alt="Cubism" />
           </a>
         </ContentTile>
+
+        <ContentTile title="Stations Bears">
+          <a href={stationsBears} target="_blank" rel="noreferrer">
+            <img src={stationsBears} alt="Stations Bears" />
+          </a>
+        </ContentTile>
+        <ContentTile title="Stations Light">
+          <a href={stationsLIght} target="_blank" rel="noreferrer">
+            <img src={stationsLIght} alt="Stations Light" />
+          </a>
+        </ContentTile>
+        <ContentTile title="Stations Superman">
+          <a href={stationsSuperman} target="_blank" rel="noreferrer">
+            <img src={stationsSuperman} alt="Stations Superman" />
+          </a>
+        </ContentTile>
+        <ContentTile title="Stations Warp">
+          <a href={stationsWarp} target="_blank" rel="noreferrer">
+            <img src={stationsWarp} alt="Stations Warp" />
+          </a>
+        </ContentTile>
+        <ContentTile title="Stations Water">
+          <a href={stationsWater} target="_blank" rel="noreferrer">
+            <img src={stationsWater} alt="Stations Water" />
+          </a>
+        </ContentTile>
+
+        <ContentTile title="Size and Proportion Clamp">
+          <a href={sizeAndProportionClamp} target="_blank" rel="noreferrer">
+            <img
+              src={sizeAndProportionClamp}
+              alt="Size and Proportion Clamp"
+            />
+          </a>
+        </ContentTile>
+
+        <ContentTile title="Size and Proportion Doorman">
+          <a href={sizeAndProportionDoorMan} target="_blank" rel="noreferrer">
+            <img
+              src={sizeAndProportionDoorMan}
+              alt="Size and Proportion Doorman"
+            />
+          </a>
+        </ContentTile>
+
+        <ContentTile title="Album Cover">
+          <a href={albumCoverFront} target="_blank" rel="noreferrer">
+            <img src={albumCoverFront} alt="Album Cover Front" />
+          </a>
+          <a href={albumCoverBack} target="_blank" rel="noreferrer">
+            <img src={albumCoverBack} alt="Album Cover Back" />
+          </a>
+        </ContentTile>
       </div>
     </>
   );
 }
 
-export default Projects;
+export default Photos;
