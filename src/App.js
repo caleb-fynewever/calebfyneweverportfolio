@@ -1,15 +1,15 @@
 import "./App.css";
-import { BrowserRouter } from "react-router-dom";
 import { Routes } from "react-router-dom";
 import { Route } from "react-router-dom";
 import { Link } from "react-router-dom";
 import Home from "./pages/Home.js";
 import Projects from "./pages/Projects.js";
 import Photos from "./pages/Photos.js";
+import { HashRouter } from "react-router-dom";
 
 function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <nav className="navBar">
         <ul className="nav-links">
           <Link className={"link-styles"} to="/">
@@ -19,7 +19,7 @@ function App() {
             Programming Projects
           </Link>
           <Link className={"link-styles"} to="/photos">
-            Phototography
+            Photography
           </Link>
         </ul>
       </nav>
@@ -27,10 +27,9 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/photos" element={<Photos />} />
-        {/* Optional: Add a 404 Not Found page */}
         <Route path="*" element={<div>404 Not Found</div>} />
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
 
