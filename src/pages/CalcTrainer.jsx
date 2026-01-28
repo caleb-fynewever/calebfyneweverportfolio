@@ -215,7 +215,7 @@ const MathText = ({ text }) => {
         } else {
           // Grab next "word" or single char
           let j = i + 1;
-          while (j < str.length && /[a-zA-Z0-9\.]/.test(str[j])) {
+          while (j < str.length && /[a-zA-Z0-9.]/.test(str[j])) {
             supContent += str[j];
             j++;
           }
@@ -375,17 +375,17 @@ const generateProblem = (topicId) => {
              displayAns: `R = ${k}`
          };
       } else if (type === 4) { // p-series (NEW)
-         const p = rand(2, 5);
+         const p = rand(0, 5);
          const isConv = p > 1;
          return {
              q: `Does Σ \\frac{1}{n^${p}} converge?`,
              steps: [
                  `Identify as p-series with p=${p}`,
                  `Check condition: p > 1?`,
-                 `${p} > 1 is true`
+                 (isConv) ? `${p} > 1 is true` : `${p} > 1 is false`
              ],
-             ans: `Converges`,
-             displayAns: `Converges (p=${p} > 1)`
+             ans: (isConv) ? `Converges` : `Diverges`,
+             displayAns: (isConv) ? `Converges (p=${p} > 1)` : `Diverges (p=${p} <= 1)`
          };
       } else { // Alternating Error (NEW)
          const n = rand(2, 4);
