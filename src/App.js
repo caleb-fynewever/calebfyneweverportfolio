@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import Home from "./pages/Home.js";
 import Projects from "./pages/Projects.js";
 import Photos from "./pages/Photos.js";
+import Valentine from "./pages/valentinepage.js";
 import CalcTrainer from "./pages/CalcTrainer.jsx";
 import { HashRouter } from "react-router-dom";
 
@@ -33,6 +34,7 @@ function App() {
         <Route path="/photos" element={<Photos />} />
         <Route path="/calc-trainer" element={<CalcTrainer />} />
         <Route path="*" element={<div>404 Not Found</div>} />
+        <Route path="/valentine" element={<Valentine />} />
       </Routes>
     </HashRouter>
   );
