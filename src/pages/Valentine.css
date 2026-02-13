@@ -80,7 +80,6 @@
 
 .yes-button:hover {
   transform: scale(1.1);
-  box-shadow: 0 5px 20px rgba(76, 175, 80, 0.5);
 }
 
 .no-button {
@@ -93,11 +92,6 @@
   font-weight: bold;
   background: #f44336;
   color: white;
-}
-
-.no-button:hover {
-  transform: scale(0.9);
-  box-shadow: 0 5px 20px rgba(244, 67, 54, 0.5);
 }
 
 .response {
