@@ -28,6 +28,12 @@ function Projects() {
         />
 
         <ProjectTile
+          projectTitle="FRC 2026 Rebuilt"
+          languages={{ Java: 100 }}
+          link={"https://github.com/frc2052/2026-Rebuilt"}
+        />
+
+        <ProjectTile
           projectTitle="FRC 2025 Reefscape"
           languages={{ Java: 100 }}
           link={"https://github.com/frc2052/2025-Reefscape"}

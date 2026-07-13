@@ -22,7 +22,7 @@ function Photos() {
     <>
       <ContentTile title="Photography">
         <ul>
-          <li>My photos </li>
+          <li>Photos from Digital Photo 1 @ Irondale Highschool </li>
           <li>Click to enlarge </li>
         </ul>
       </ContentTile>
