@@ -1,0 +1,26 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "React: Start",
+            "type": "npm",
+            "script": "start",
+            "problemMatcher": [],
+            "isBackground": true,
+            "presentation": {
+                "clear": true,
+                "group": "react-dev"
+            }
+        },
+        {
+            "label": "React: Lint Watch",
+            "type": "shell",
+            "command": "npx eslint src --watch",
+            "problemMatcher": "$eslint-stylish",
+            "isBackground": true,
+            "presentation": {
+                "group": "react-dev"
+            }
+        }
+    ]
+}

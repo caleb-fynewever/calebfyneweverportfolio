@@ -1,0 +1,13 @@
+.projects-section {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    max-width: 1100px;
+    background: color-mix(in srgb, var(--ink) 30%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.projects-section .clickable-tile-link {
+    display: block;
+    min-width: 0;
+}
