@@ -1,42 +1,29 @@
 import "./App.css";
-import { Routes } from "react-router-dom";
-import { Route } from "react-router-dom";
-import { Link } from "react-router-dom";
-import Home from "./pages/Home.js";
-import Projects from "./pages/Projects.js";
-import Photos from "./pages/Photos.js";
-import { HashRouter } from "react-router-dom";
+import { HashRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import Home from "./pages/Home";
 
 function App() {
-  return (
-    <HashRouter>
-      <NavBarWrapper />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/projects" element={<Projects />} />
-        <Route path="/photos" element={<Photos />} />
-        <Route path="*" element={<div>404 Not Found</div>} />
-      </Routes>
-    </HashRouter>
-  );
+  return <HashRouter><NavBar /><Routes><Route path="/" element={<Home />} /><Route path="*" element={<Home />} /></Routes></HashRouter>;
 }
 
-function NavBarWrapper() {
-  return (
-    <nav className="navBar">
-      <ul className="nav-links">
-        <Link className={"link-styles"} to="/">
-          Home
-        </Link>
-        <Link className={"link-styles"} to="/projects">
-          Programming Projects
-        </Link>
-        <Link className={"link-styles"} to="/photos">
-          Photography
-        </Link>
-      </ul>
+function NavBar() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  function scrollToSection(id) {
+    if (location.pathname !== "/") {
+      navigate("/");
+      window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 50);
+      return;
+    }
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  }
+  return <header className="site-header">
+    <button className="wordmark" onClick={() => scrollToSection("top")} aria-label="Back to top">CF<span>.</span></button>
+    <nav className="site-nav" aria-label="Main navigation">
+      <button onClick={() => scrollToSection("projects")}>Work</button>
+      <button onClick={() => scrollToSection("career")}>Career</button>
     </nav>
-  );
+  </header>;
 }
 
 export default App;
