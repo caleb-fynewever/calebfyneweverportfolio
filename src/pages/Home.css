@@ -1,5 +1,211 @@
-.home-section {
-  text-align: center;
-  justify-content: center;
-  align-items: center;
+.section-shell {
+    padding-left: 8vw;
+    padding-right: 8vw;
+}
+
+.hero {
+    min-height: 100svh;
+    padding-top: 9rem;
+    padding-bottom: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.eyebrow {
+    margin: 0;
+    color: var(--accent);
+    font: 500 0.68rem "DM Mono", monospace;
+    letter-spacing: 0.1em;
+}
+
+.hero-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.55fr);
+    gap: 4rem;
+    align-items: end;
+    max-width: 1100px;
+}
+
+.hero h1,
+.section-heading h2 {
+    margin: 0;
+    font-size: clamp(4rem, 10vw, 9.25rem);
+    font-weight: 700;
+    line-height: 0.82;
+    letter-spacing: -0.09em;
+}
+
+.hero h1 em {
+    color: var(--accent);
+    font-style: normal;
+}
+
+.hero-intro {
+    max-width: 340px;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1.4rem;
+}
+
+.hero-links a,
+.site-footer a {
+    display: inline-flex;
+    gap: 0.45rem;
+    align-items: center;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 0.2rem;
+    font: 500 0.72rem "DM Mono", monospace;
+}
+
+.hero-links a:hover,
+.site-footer a:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.scroll-cue {
+    align-self: flex-start;
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--ink);
+    cursor: pointer;
+    font: 500 0.68rem "DM Mono", monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+}
+
+.work-section,
+.career-section {
+    padding-top: clamp(5rem, 10vw, 8rem);
+    padding-bottom: clamp(5rem, 10vw, 8rem);
+}
+
+.work-section {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.section-heading {
+    max-width: 1100px;
+    margin-bottom: 3rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    align-items: end;
+}
+
+.section-heading h2 {
+    font-size: clamp(3rem, 6.5vw, 6.25rem);
+}
+
+.section-heading>p {
+    max-width: 270px;
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+}
+
+.timeline {
+    max-width: 1000px;
+    border-top: 1px solid var(--line);
+}
+
+.timeline-item {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 2rem;
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.timeline-item h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.35rem;
+    letter-spacing: -0.04em;
+}
+
+.timeline-item p {
+    max-width: 590px;
+    margin: 0;
+    line-height: 1.55;
+}
+
+.timeline-period {
+    color: var(--accent);
+    font: 500 0.68rem "DM Mono", monospace;
+    letter-spacing: 0.08em;
+}
+
+.timeline-company {
+    margin-bottom: 0.85rem !important;
+    color: color-mix(in srgb, var(--ink) 70%, var(--paper));
+    font-weight: 600;
+}
+
+.site-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.8rem;
+}
+
+@media (max-width: 720px) {
+    .section-shell {
+        padding-left: 6vw;
+        padding-right: 6vw;
+    }
+
+    .hero {
+        min-height: 680px;
+        padding-top: 8rem;
+    }
+
+    .hero-content {
+        grid-template-columns: 1fr;
+        gap: 2.25rem;
+    }
+
+    .hero h1 {
+        font-size: clamp(4rem, 21vw, 6.8rem);
+    }
+
+    .section-heading {
+        display: block;
+        margin-bottom: 2.5rem;
+    }
+
+    .section-heading>p {
+        margin-top: 1.2rem;
+    }
+
+    .timeline-item {
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+    }
+
+    .site-nav {
+        gap: 0.8rem;
+    }
+
+    .site-nav button,
+    .site-nav a {
+        font-size: 0.61rem;
+    }
 }

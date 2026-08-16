@@ -7,7 +7,7 @@ export default function ProjectTile({ projectTitle, languages, link }) {
     <ClickableTile
       content={
         <>
-          <h2 className="project-tile-title"> {projectTitle + " ↗"} </h2>
+          <h2 className="project-tile-title"> {projectTitle + "↗"} </h2>
           <div className="language-bar">
             {Object.entries(languages).map(([lang, percent]) => (
               <div
