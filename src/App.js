@@ -1,14 +1,16 @@
 import "./App.css";
-import { HashRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { BrowserRouter, Link, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import Home from "./pages/Home";
+import Games from "./pages/Games";
 
 function App() {
-  return <HashRouter><NavBar /><Routes><Route path="/" element={<Home />} /><Route path="*" element={<Home />} /></Routes></HashRouter>;
+  return <BrowserRouter><NavBar /><Routes><Route path="/" element={<Home />} /><Route path="/games" element={<Games />} /><Route path="*" element={<Home />} /></Routes></BrowserRouter>;
 }
 
 function NavBar() {
   const location = useLocation();
   const navigate = useNavigate();
+  if (location.pathname.replace(/\/$/, "") === "/games") return null;
   function scrollToSection(id) {
     if (location.pathname !== "/") {
       navigate("/");
@@ -22,6 +24,7 @@ function NavBar() {
     <nav className="site-nav" aria-label="Main navigation">
       <button onClick={() => scrollToSection("projects")}>Work</button>
       <button onClick={() => scrollToSection("career")}>Career</button>
+      <Link to="/games">For Fun</Link>
     </nav>
   </header>;
 }
