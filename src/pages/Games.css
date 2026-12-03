@@ -104,3 +104,5 @@
 .game-account button { min-height:40px; border:1px solid var(--edge); background:var(--sheet); border-radius:6px; color:var(--ink); padding:6px 12px; }
 .game-account form { display:grid; gap:8px; padding:12px; background:var(--sheet); max-width:320px; border-radius:8px; }
 .game-account input { width:100%; }
+
+.games-page.holiday-on { padding-top:40px; }

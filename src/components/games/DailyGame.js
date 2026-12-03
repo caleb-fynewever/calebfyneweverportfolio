@@ -214,7 +214,10 @@ export default function DailyGame({ game, day }) {
       next.lastHint = Date.now();
       setNow(next.lastHint);
     }
-    if (fields.result) next.seconds = Math.max(1, Math.ceil((Date.now() - run.started) / 1000));
+    if (fields.result) {
+      next.seconds = Math.max(1, Math.ceil((Date.now() - run.started) / 1000));
+      next.autoPost = true;
+    }
     setRun(next);
     if (user) db.from('game_progress').upsert({player_id:user,game_id:game.id,day,run:next}).then(({error})=>setSyncError(Boolean(error)));
     try { localStorage.setItem(runKey(game.id, day,user), JSON.stringify(next)); } catch { /* Play continues in memory. */ }

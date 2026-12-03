@@ -16,6 +16,41 @@ function paintSprite(ctx, pattern, x, y, scale = 1) {
   }));
 }
 
+// Paint once per layout change, on the same two-pixel grid as the snowfall.
+function makeGarland(width) {
+  const strip = document.createElement('canvas');
+  strip.width = width;
+  strip.height = 22;
+  const pen = strip.getContext('2d');
+  const spans = Math.max(1, Math.round(width / 108));
+  const span = width / spans;
+  function wireY(x) {
+    const t = (x % span) / span;
+    return 1 + Math.round(8 * 4 * t * (1 - t));
+  }
+  pen.fillStyle = '#355149';
+  for (let x = 0; x < width; x++) pen.fillRect(x, wireY(x), 1, 1);
+  const colors = ['#dc554c', '#efba48', '#409579', '#599dc9'];
+  for (let i = 0; i < spans * 6; i++) {
+    const x = Math.floor((i + .5) * span / 6);
+    const y = wireY(x);
+    const color = colors[i % colors.length];
+    pen.fillStyle = color;
+    pen.globalAlpha = .18;
+    pen.fillRect(x - 4, y + 2, 8, 8);
+    pen.globalAlpha = 1;
+    pen.fillStyle = '#344b44';
+    pen.fillRect(x, y, 1, 3);
+    pen.fillRect(x - 1, y + 2, 3, 2);
+    pen.fillStyle = color;
+    pen.fillRect(x - 1, y + 4, 3, 4);
+    pen.fillRect(x, y + 8, 1, 1);
+    pen.fillStyle = '#fff3cf';
+    pen.fillRect(x - 1, y + 4, 1, 2);
+  }
+  return strip;
+}
+
 export default function HolidayScene({ layout }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -30,9 +65,11 @@ export default function HolidayScene({ layout }) {
     function flake(x, y, vy = 12) {
       return { x, y, vx: Math.random() * 6 - 3, vy, speed: 17 + Math.random() * 14, phase: Math.random() * 6, size: Math.random() < .18 ? 2 : 1 };
     }
+    let garland;
     function measure() {
       const box = page.getBoundingClientRect();
       width = canvas.width = Math.ceil(box.width / 2);
+      if (garland?.width !== width) garland = makeGarland(width);
       height = canvas.height = Math.ceil(box.height / 2);
       const previous = shelves;
       shelves = Array.from(page.querySelectorAll('.game-preview, .daily-panel'), node => {
@@ -51,6 +88,7 @@ export default function HolidayScene({ layout }) {
     }
     function draw() {
       ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(garland, 0, 0);
       // Layered, stepped hills and a small village along the page's bottom margin.
       for (let x = 0; x < width; x += 4) {
         const ridge = 10 + Math.floor(4 * Math.sin(x / 24) + 5 * Math.cos(x / 52));

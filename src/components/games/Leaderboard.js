@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { db, useAccount } from './GameAccount';
+import { db, useAccount, postTimes, scoreRow } from './GameAccount';
 
 export function formatTime(seconds) {
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
@@ -12,7 +12,8 @@ export default function Leaderboard({ game, day, run }) {
   const [loadError, setLoadError] = useState(false);
   const [scope, setScope] = useState('daily');
   const [revision, setRevision] = useState(0);
-  const [busy, setBusy] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [failed, setFailed] = useState(false);
   const puzzleDate = new Date(day * 86400000).toISOString().slice(0, 10);
 
   useEffect(() => {
@@ -32,20 +33,22 @@ export default function Leaderboard({ game, day, run }) {
     return () => { current = false; };
   }, [game.id, puzzleDate, revision, scope]);
 
-  async function save() {
-    setBusy(true);
-    try {
-      const { error } = await db.from('puzzle_scores').insert({
-        player_id: user, game_id: game.id, puzzle_date: puzzleDate,
-        elapsed_seconds: run.seconds, hint_count: run.hints,
-      });
-      if (error && error.code !== '23505') throw error;
-      setMessage(error ? 'Your time is already on this board.' : 'Your time is saved.');
+  useEffect(() => {
+    if (!db || !user || !name || !run.result || (!run.autoPost && !attempt)) return;
+    let active = true;
+    setFailed(false);
+    setMessage('Saving your time…');
+    postTimes([scoreRow(user, game.id, day, run)]).then(() => {
+      if (!active) return;
+      setMessage('Your time is on the leaderboard.');
       setRevision(value => value + 1);
-    } catch {
-      setMessage('Couldn’t save your time. Your result is on this device. Try again.');
-    } finally { setBusy(false); }
-  }
+    }).catch(() => {
+      if (!active) return;
+      setFailed(true);
+      setMessage('Your finish is saved on this device. Leaderboard sync is pending.');
+    });
+    return () => { active = false; };
+  }, [user, name, game.id, day, run, attempt]);
 
   return <section className="leaderboard" aria-label="Global leaderboard">
     <h3>Leaderboard</h3><p>{game.title} · {scope === 'daily' ? puzzleDate : 'Personal bests'} · fastest times worldwide</p>
@@ -55,7 +58,8 @@ export default function Leaderboard({ game, day, run }) {
     </div>}
     {!db ? <p>Online rankings open once the leaderboard is connected. Your time is saved on this device.</p> : <>
       {loadError ? <button onClick={() => setRevision(value => value + 1)}>Retry loading times</button> : rows === null ? <p>Loading times…</p> : rows.length ? <ol>{rows.map((row, i) => <li key={i}><span>{row.player_label}</span><b>{formatTime(row.total_seconds)}</b></li>)}</ol> : <p>No times posted yet.</p>}
-      {user && name && run.result && <button disabled={busy} onClick={save}>Save my time</button>}
+      {user && name && run.result && (failed || (!run.autoPost && !attempt)) && <button onClick={() => setAttempt(n => n + 1)}>{failed ? 'Retry sync' : 'Post previous result'}</button>}
+      {!user && run.autoPost && <p>Your time is saved here. Sign in to post it to the leaderboard.</p>}
       {message && <p role="status">{message}</p>}
     </>}
   </section>;

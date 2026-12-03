@@ -8,6 +8,18 @@ const Account = createContext({});
 export const useAccount = () => useContext(Account);
 export const runKey = (game,day,user) => (user ? 'cf-player-'+user+'-' : 'cf-arcade-v2-') + game+'-'+day;
 
+export async function postTimes(scores) {
+  for (const score of scores) {
+    const {error} = await db.from('puzzle_scores').insert(score);
+    if (error && error.code !== '23505') throw error;
+  }
+}
+
+export function scoreRow(user, game, day, run) {
+  return {player_id:user, game_id:game, puzzle_date:new Date(day * 86400000).toISOString().slice(0,10),
+    elapsed_seconds:run.seconds, hint_count:run.hints};
+}
+
 async function restore(user) {
   const {data,error} = await db.from('game_progress').select('game_id,day,run').eq('player_id',user).gte('day',Math.floor(Date.now()/86400000)-13);
   if (error) throw error;
@@ -20,6 +32,8 @@ async function restore(user) {
   }
   const upload = [];
   const claimed = [];
+  const scores = [];
+  const today = Math.floor(Date.now()/86400000);
   for (const k of Object.keys(localStorage)) {
     const prefix = 'cf-player-'+user+'-';
     const guest = k.startsWith('cf-arcade-v2-');
@@ -31,6 +45,7 @@ async function restore(user) {
     if (guest && localStorage.getItem(dest)) continue;
     const run = JSON.parse(localStorage.getItem(k));
     if (!run || !run.started) continue;
+    if (run.autoPost && run.result && Number(day) >= today - 13 && Number(day) <= today) scores.push(scoreRow(user,game,Number(day),run));
     if (guest) { localStorage.setItem(dest,JSON.stringify(run)); claimed.push(k); }
     if (!latest.has(dest) || (run.savedAt || 0) > (latest.get(dest).savedAt || 0)) upload.push({player_id:user,game_id:game,day:Number(day),run});
   }
@@ -38,6 +53,7 @@ async function restore(user) {
     const {error} = await db.from('game_progress').upsert(upload);
     if (error) throw error;
   }
+  if (scores.length) await postTimes(scores);
   claimed.forEach(k => localStorage.removeItem(k));
 }
 
