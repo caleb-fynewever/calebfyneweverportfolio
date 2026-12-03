@@ -2,8 +2,11 @@ import "./Projects.css";
 import ProjectTile from "../components/tiles/projectTile/ProjectTile";
 
 const projects = [
-  ["Medtronic Hackathon 2026", { Python: 90.3, "C++": 9.7 }, "https://github.com/silvercube227/mdthack"],
+  ["Gopher Motorspots - SWM Board Design + Firmware", { C: 96.5, Other: 3.5 }, "https://github.com/gopher-motorsports/steering_wheel_module_27"],
+  ["UMN 0->1 Hackathon", { TypeScript: 88.9, CSS: 6.4, PLpgSQL: 2.9, JavaScript: 1.8 }, "https://github.com/caleb-fynewever/wego-0-1-Hackathon"],
+  ["Medtronic Hackathon", { Python: 90.3, "C++": 9.7 }, "https://github.com/silvercube227/mdthack"],
   ["Portfolio Website", { JavaScript: 74.6, CSS: 16.1, HTML: 9.3 }, "https://calebfynewever.com/"],
+  ["Portfolio Website Games", { JavaScript: 74.6, CSS: 16.1, HTML: 9.3 }, "https://calebfynewever.com/games"],
   ["AprilTag Detection using OpenCV", { Python: 100 }, "https://github.com/caleb-fynewever/aprilTagOnRaspi"],
   ["LED Controller", { "C++": 84.6, C: 15.4 }, "https://github.com/frc2052/CicadaLEDS"],
   ["FRC 2026 Rebuilt", { Java: 100 }, "https://github.com/frc2052/2026-Rebuilt"],

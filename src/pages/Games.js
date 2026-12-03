@@ -1,3 +1,4 @@
+import { AccountProvider, AccountControls, useAccount } from '../components/games/GameAccount';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import GameCover from '../components/games/GameCover';
@@ -13,7 +14,9 @@ const games = [
   { id: 'odd-market', title: 'Odd Market', category: 'Strategy', description: 'Build three baskets from a small shopping list.', rules: 'Pick exactly three items that match the budget and both tag counts.', help: 'A card with two tags counts toward both. A card with no tags still costs credits and takes one of your three slots. Each order has one solution. Swap items and try again as often as you like. An order earns three, two, or one star depending on which try succeeds.' },
 ];
 
-export default function Games() {
+export default function Games() { return <AccountProvider><GamesPage /></AccountProvider>; }
+function GamesPage() {
+  const {user,name,ready} = useAccount();
   const [holiday, setHoliday] = useState(() => {
     try { return localStorage.getItem('cf-games-holiday') !== 'off'; } catch { return true; }
   });
@@ -64,28 +67,30 @@ export default function Games() {
     <header className="games-header">
       <Link className="games-home" to="/">caleb fynewever<span> / for fun</span></Link>
       <button className="holiday-toggle" aria-pressed={holiday} onClick={toggleHoliday}><span aria-hidden="true">✳</span> Holiday mode <span className="toggle-track" aria-hidden="true"><span /></span></button>
+      <AccountControls game={activeGame} day={day} />
     </header>
     <main className={game ? "games-main in-play" : "games-main"}>
       <div className="games-intro"><h1>For Fun</h1><p className="games-kicker">{day === today ? 'Daily puzzles' : 'Archive'} · {dateLabel(day)} UTC</p></div>
       {game ? <div className="active-game">
         <button ref={backButton} className="game-back" onClick={() => selectGame(null)}>All games</button>
-        <DailyGame key={`${game.id}-${day}`} game={game} day={day} />
+        {ready && (!user || name) ? <DailyGame key={`${user || "guest"}-${game.id}-${day}`} game={game} day={day} /> : <p>{ready ? "Choose a username above to save your progress." : "Loading saved progress…"}</p>}
       </div> : <>
         <div className="arcade-date"><label htmlFor="arcade-date">Puzzle date</label><select id="arcade-date" value={day} onChange={event => { const selected = Number(event.target.value); setArchivedDay(selected === today ? null : selected); }}>
           {Array.from({ length: 14 }, (_, offset) => <option key={today - offset} value={today - offset}>{offset === 0 ? 'Today' : dateLabel(today - offset)}</option>)}
         </select></div>
         <div className="games-catalog">
-        {games.map(({ id, title, category, description }) => {
-          const run = readRun(id, day);
-          const action = run?.result ? 'View result' : run ? 'Resume' : 'Play';
-          return <section className="game-preview" key={id} data-game={id}>
-          <GameCover id={id} />
-          <span className="game-category">{category}</span>
-          <h2>{title}</h2><p>{description}</p>
-          <button ref={node => { playButtons.current[id] = node; }} className="game-primary" aria-label={`${action} · ${title}`} onClick={() => selectGame(id)}>{action}</button>
-        </section>; })}
-      </div></>}
-      <p className="games-disclosure">This games page is vibe-coded with AI. It’s the only vibe-coded part of my portfolio.</p>
+          {games.map(({ id, title, category, description }) => {
+            const run = readRun(id, day,user);
+            const action = run?.result ? 'View result' : run ? 'Resume' : 'Play';
+            return <section className="game-preview" key={id} data-game={id}>
+              <GameCover id={id} />
+              <span className="game-category">{category}</span>
+              <h2>{title}</h2><p>{description}</p>
+              <button ref={node => { playButtons.current[id] = node; }} className="game-primary" aria-label={`${action} · ${title}`} onClick={() => selectGame(id)}>{action}</button>
+            </section>;
+          })}
+        </div></>}
+      <p className="games-disclosure">This games page is vibe-coded with AI</p>
     </main>
     <footer className="games-footer"><Link to="/">Back to the portfolio</Link></footer>
   </div>;

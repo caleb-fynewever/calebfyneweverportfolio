@@ -1,3 +1,4 @@
+import { db, runKey, useAccount } from './GameAccount';
 import Trail from './Trail';
 import Leaderboard, { formatTime } from './Leaderboard';
 import { useEffect, useRef, useState } from 'react';
@@ -6,9 +7,8 @@ import { beaconPuzzle, trailPuzzle, dateLabel, signalAt } from './dailyPuzzles';
 import { dispatchPuzzle, marketPuzzle, stallTotals } from './puzzleContent';
 
 const initial = { moves: 0, hints: 0 };
-const storeKey = (id, day) => `cf-arcade-v2-${id}-${day}`;
-export function readRun(id, day) {
-  try { return JSON.parse(localStorage.getItem(storeKey(id, day))); } catch { return null; }
+export function readRun(id, day,user) {
+  try { return JSON.parse(localStorage.getItem(runKey(id, day,user))); } catch { return null; }
 }
 
 function Beacons({ puzzle, run, update, cooldown }) {
@@ -192,21 +192,23 @@ const workshops = {
 };
 
 export default function DailyGame({ game, day }) {
-  const [run, setRun] = useState(() => ({ ...initial, started: Date.now(), ...readRun(game.id, day) }));
+  const {user} = useAccount();
+  const [syncError,setSyncError] = useState(false);
+  const [run, setRun] = useState(() => ({ ...initial, started: Date.now(), ...readRun(game.id, day,user) }));
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
-    try { localStorage.setItem(storeKey(game.id, day), JSON.stringify(run)); } catch { /* Local play remains available. */ }
+    try { localStorage.setItem(runKey(game.id, day,user), JSON.stringify(run)); } catch { /* Local play remains available. */ }
     if (run.result) return;
     const timer = setInterval(() => setNow(Date.now()), 500);
     return () => clearInterval(timer);
-  }, [game.id, day, run]);
+  }, [game.id, day, run,user]);
   const cooldown = Math.max(0, Math.ceil(((run.lastHint || 0) + 20000 - now) / 1000));
   const elapsed = run.seconds ?? Math.max(1, Math.ceil((now - run.started) / 1000));
   const [generator, Component] = workshops[game.id];
   const [puzzle] = useState(() => generator(day));
   const [shareText, setShareText] = useState('');
   function update(fields) {
-    const next = { ...run, ...fields };
+    const next = { ...run, ...fields, savedAt: Date.now() };
     if (fields.hints > run.hints) {
       if (Date.now() < (run.lastHint || 0) + 20000) return;
       next.lastHint = Date.now();
@@ -214,7 +216,8 @@ export default function DailyGame({ game, day }) {
     }
     if (fields.result) next.seconds = Math.max(1, Math.ceil((Date.now() - run.started) / 1000));
     setRun(next);
-    try { localStorage.setItem(storeKey(game.id, day), JSON.stringify(next)); } catch { /* Play continues in memory. */ }
+    if (user) db.from('game_progress').upsert({player_id:user,game_id:game.id,day,run:next}).then(({error})=>setSyncError(Boolean(error)));
+    try { localStorage.setItem(runKey(game.id, day,user), JSON.stringify(next)); } catch { /* Play continues in memory. */ }
   }
   async function share() {
     const text = `${game.title} · ${dateLabel(day)}\n${run.result.share}\n${window.location.origin}/games`;
@@ -228,6 +231,7 @@ export default function DailyGame({ game, day }) {
     <div className="score-strip"><span>{run.result ? "Final time" : "Time"} <b>{formatTime(elapsed + run.hints * 30)}</b></span><span>{run.hints ? "Includes "+run.hints*30+"s hint penalty" : "Hints +30s · cooldown 20s"}</span></div>
     <Component puzzle={puzzle} run={run} update={update} cooldown={cooldown} />
     {run.result && <div className="daily-result"><strong role="status">{run.result.title}</strong><p>{run.result.detail}</p><button className="game-text-button" onClick={share}>Copy result</button>{shareText && <p className="share-status" role="status">{shareText}</p>}</div>}
+    {syncError && <p role="status">Progress saved on this device. Cloud sync will retry on your next move or sign-in.</p>}
     <Leaderboard game={game} day={day} run={run} />
   </section>;
 }

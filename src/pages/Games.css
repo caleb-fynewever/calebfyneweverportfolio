@@ -99,3 +99,8 @@
 .leaderboard li b { float:right; font-variant-numeric:tabular-nums; }
 @media (max-width:620px) { .games-catalog { grid-template-columns:1fr; } .games-main { padding-block:24px; } .arcade-date { justify-content:flex-start; } .games-home span { display:none; } .game-preview { padding:18px; } }
 @media (max-width:375px) { .market-stock { grid-template-columns:1fr; } .score-strip { flex-wrap:wrap; } .holiday-toggle { gap:4px; font-size:.8rem; } }
+.games-header { flex-wrap:wrap; padding-block:8px; }
+.games-header .games-home { margin-right:auto; }
+.game-account button { min-height:40px; border:1px solid var(--edge); background:var(--sheet); border-radius:6px; color:var(--ink); padding:6px 12px; }
+.game-account form { display:grid; gap:8px; padding:12px; background:var(--sheet); max-width:320px; border-radius:8px; }
+.game-account input { width:100%; }

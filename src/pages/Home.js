@@ -25,7 +25,7 @@ function Home() {
     <section id="projects" className="work-section section-shell">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">PROJECTS</p><h2>Things I've built</h2>
+          <h2>PROJECTS</h2>
         </div>
       </div>
       <Projects />
@@ -33,7 +33,7 @@ function Home() {
     <section id="career" className="career-section section-shell">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">CAREER</p><h2>The path so far</h2>
+          <h2>CAREER</h2>
         </div>
       </div>
       <Career />
