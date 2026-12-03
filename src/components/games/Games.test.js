@@ -2,78 +2,82 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { MemoryRouter } from 'react-router-dom';
 import Games from '../../pages/Games';
-import WordFlurry from './WordFlurry';
-import LightsOut, { toggleLights, solveLights, newLights } from './LightsOut';
-import SnowThree, { computerMove, winner } from './SnowThree';
+import { beaconPuzzle, trailPuzzle, dayNumber } from './dailyPuzzles';
+import { dispatchPuzzle, marketPuzzle } from './puzzleContent';
 
-beforeEach(() => { jest.spyOn(window, 'scrollTo').mockImplementation(() => {}); });
+beforeEach(() => {
+  localStorage.clear();
+  jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
+});
 afterEach(() => jest.restoreAllMocks());
 
-test('catalog hides boards until Play and restores focus on return', () => {
+function start(title) {
   render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><Games /></MemoryRouter>);
-  expect(screen.getAllByRole('button', { name: /^Play / })).toHaveLength(4);
-  expect(screen.queryByRole('button', { name: /Gift 1,/ })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Play Gift Match' }));
-  expect(screen.getByRole('button', { name: 'Gift 1, face down' })).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Let’s play' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: `Play · ${title}` }));
+}
+
+test('catalog gates gameplay and switching holiday mode preserves a draft', () => {
+  const { container } = render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><Games /></MemoryRouter>);
+  expect(screen.getAllByRole('button', { name: /^Play · / })).toHaveLength(4);
+  expect(container.querySelector('canvas.holiday-scene')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Play · Letterlift' }));
+  expect(container.querySelector('.daily-panel .holiday-scene')).toBeNull();
+  fireEvent.change(screen.getByLabelText('Final word'), { target: { value: 'AB' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Holiday mode' }));
+  expect(container.querySelector('.holiday-scene')).toBeNull();
+  expect(screen.getByLabelText('Final word')).toHaveValue('AB');
   fireEvent.click(screen.getByRole('button', { name: 'All games' }));
-  expect(screen.getByRole('button', { name: 'Play Gift Match' })).toHaveFocus();
-  expect(screen.queryByRole('button', { name: /Gift 1,/ })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Resume · Letterlift' })).toHaveFocus();
+  fireEvent.change(screen.getByLabelText('Puzzle date'), { target: { value: String(dayNumber() - 1) } });
+  expect(screen.getByRole('button', { name: 'Play · Letterlift' })).toBeInTheDocument();
 });
 
-test('word game rejects wrong answers, accepts trimmed lowercase and advances', () => {
-  render(<WordFlurry />);
-  fireEvent.change(screen.getByLabelText('Your word'), { target: { value: 'wrong' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Check word' }));
-  expect(screen.getByRole('status')).toHaveTextContent('Not quite');
-  fireEvent.change(screen.getByLabelText('Your word'), { target: { value: ' winter ' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Check word' }));
-  expect(screen.getByRole('status')).toHaveTextContent('That’s it');
-  fireEvent.click(screen.getByRole('button', { name: 'Next word' }));
-  expect(screen.getByLabelText('Your word')).toHaveValue('');
-  expect(screen.getByText('WORD GAME · 2 OF 6')).toBeInTheDocument();
+test('Trailhead blocks walls and finishes by moving through the daily maze', () => {
+  start('Trailhead');
+  const { route } = trailPuzzle(dayNumber());
+  route.slice(1).forEach(cell => fireEvent.click(screen.getByRole('button', { name: new RegExp('^Square ' + (cell + 1) + '(,|$)') })));
+  expect(screen.getByText('Trail complete')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'All games' }));
+  fireEvent.click(screen.getByRole('button', { name: 'View result · Trailhead' }));
+  expect(screen.getByText('Trail complete')).toBeInTheDocument();
 });
 
-test('every lights board has a valid solution and new puzzles need at most three moves', () => {
-  expect(toggleLights(Array(9).fill(false), 0)).toEqual([true,true,false,true,false,false,false,false,false]);
-  for (let mask = 0; mask < 512; mask++) {
-    const board = Array.from({ length: 9 }, (_, i) => Boolean(mask & (1 << i)));
-    const solution = solveLights(board);
-    expect(solution).not.toBeNull();
-    expect(solution.reduce(toggleLights, board)).toEqual(Array(9).fill(false));
+test('Beacon Field accepts the unique placement', () => {
+  start('Beacon Field');
+  const { solution } = beaconPuzzle(dayNumber());
+  expect(screen.getByRole('button', { name: 'Check grid' })).toBeDisabled();
+  solution.forEach((column, row) => row > 0 && fireEvent.click(screen.getByRole('button', { name: `Row ${row + 1}, column ${column + 1}, blank` })));
+  fireEvent.click(screen.getByRole('button', { name: 'Check grid' }));
+  expect(screen.getByText('All beacons found')).toBeInTheDocument();
+});
+
+test('Letterlift extracts a letter and can finish with the final word', () => {
+  start('Letterlift');
+  const { answer, clues } = dispatchPuzzle(dayNumber());
+  fireEvent.change(screen.getAllByRole('textbox')[0], { target: { value: clues[0][0] } });
+  fireEvent.click(screen.getByRole('button', { name: 'Check clue 1' }));
+  expect(screen.getByLabelText(`Extracted letter ${answer[0]}`)).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('Final word'), { target: { value: answer } });
+  fireEvent.click(screen.getByRole('button', { name: 'Decode' }));
+  expect(screen.getByText('Dispatch decoded')).toBeInTheDocument();
+});
+
+test('Odd Market plays all three briefs and scores first-try orders', () => {
+  start('Odd Market');
+  for (const { solution } of marketPuzzle(dayNumber())) {
+    solution.forEach(([name]) => fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name} `) })));
+    fireEvent.click(screen.getByRole('button', { name: 'Check basket' }));
   }
-  for (let i = 0; i < 100; i++) {
-    const solution = solveLights(newLights());
-    expect(solution.length).toBeGreaterThan(0);
-    expect(solution.length).toBeLessThanOrEqual(3);
-  }
+  expect(screen.getByText('Market closed')).toBeInTheDocument();
+  expect(screen.getByText('9/9 stars · 3/3 orders filled')).toBeInTheDocument();
 });
 
-test('lights hints lead to a win and new puzzle resets the game', () => {
-  render(<LightsOut />);
-  for (let i = 0; i < 3; i++) {
-    fireEvent.click(screen.getByRole('button', { name: 'Show next move' }));
-    const number = screen.getByRole('status').textContent.match(/Try light (\d+)/)[1];
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Light ${number}:`) }));
-    if (screen.getByRole('status').textContent.includes('Solved')) break;
-  }
-  expect(screen.getByRole('status')).toHaveTextContent('Solved');
-  expect(screen.queryByRole('button', { name: 'Show next move' })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'New puzzle' }));
-  expect(screen.getByRole('status')).toHaveTextContent('0 moves');
-});
-
-test('computer randomly chooses among empty squares, including nonstrategic moves', () => {
-  const random = jest.spyOn(Math, 'random');
-  const board = ['O','O',null,'X','X',null,null,null,null];
-  random.mockReturnValue(0);
-  expect(computerMove(board)).toBe(2);
-  random.mockReturnValue(.999);
-  expect(computerMove(board)).toBe(8);
-  expect(winner(['X','O','X','X','O','O','O','X','X'])).toBe('draw');
-  render(<SnowThree />);
-  fireEvent.click(screen.getByRole('button', { name: 'Square 1: empty' }));
-  expect(screen.getByRole('button', { name: 'Square 9: ornament' })).toBeDisabled();
-  fireEvent.click(screen.getByRole('button', { name: 'New round' }));
-  expect(screen.getAllByRole('button', { name: /empty/ })).toHaveLength(9);
+test('using a hint adds thirty seconds and its cooldown survives returning to the game', () => {
+  start('Letterlift');
+  fireEvent.click(screen.getByRole('button', { name: 'Reveal a clue (+30s)' }));
+  expect(screen.getByText('Includes 30s hint penalty')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Reveal in/ })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'All games' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Resume · Letterlift' }));
+  expect(screen.getByRole('button', { name: /Reveal in/ })).toBeDisabled();
 });

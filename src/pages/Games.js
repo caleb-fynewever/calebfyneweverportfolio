@@ -1,53 +1,92 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import GiftMatch from '../components/games/GiftMatch';
-import PixelIcon from '../components/games/PixelIcon';
-import WordFlurry from '../components/games/WordFlurry';
-import LightsOut from '../components/games/LightsOut';
-import SnowThree from '../components/games/SnowThree';
+import GameCover from '../components/games/GameCover';
+import DailyGame, { readRun } from '../components/games/DailyGame';
+import { dateLabel, dayNumber } from '../components/games/dailyPuzzles';
+import HolidayScene from '../components/games/HolidayScene';
 import './Games.css';
 
-// Add future games here; each module owns its rules and state.
 const games = [
-  { id: 'gift-match', title: 'Gift Match', category: 'Memory', icon: 'gift', description: 'Unwrap the gifts. Find all six matching pairs in as few moves as possible.', Component: GiftMatch },
-  { id: 'word-flurry', title: 'Word Flurry', category: 'Words', icon: 'mitten', description: 'Untangle a flurry of letters to uncover six winter words.', Component: WordFlurry },
-  { id: 'lights-out', title: 'Lights Out', category: 'Logic', icon: 'star', description: 'One tap changes everything. Can you switch off every light?', Component: LightsOut },
-  { id: 'snow-three', title: 'Snow Three', category: 'Classic', icon: 'snowman', description: 'Snowflakes versus ornaments. Take on the computer in tic-tac-toe.', Component: SnowThree },
+  { id: 'trailhead', title: 'Trailhead', category: 'Maze', description: 'Guide a hiker through three trail markers.', rules: 'Move the dot through markers 1, 2 and 3. Tap an adjacent open square or use the arrow keys.', help: 'Dark lines are walls. Tinted neighboring squares are open paths. At a dead end, take a step back. A hint highlights the next step toward the finish.' },
+  { id: 'beacon-field', title: 'Beacon Field', category: 'Deduction', description: 'Find three missing beacons on a four-by-four map.', rules: 'Place one beacon per row and per column. Each number is the distance to the nearest beacon.', help: 'Count squares horizontally and vertically, never diagonally. A reading of 2 needs a beacon exactly two steps away and none closer. Use Mark ruled out to pencil in squares that cannot hold a beacon.' },
+  { id: 'letterlift', title: 'Letterlift', category: 'Wordplay', description: 'Solve the clues and piece their extracted letters into one final message.', rules: 'Answer short clues to collect the letters of a mystery word. Guess it whenever you’re ready.', help: 'Clues can be solved in any order. The number in parentheses is the answer length. You can submit the final word early, or solve every clue first. Reveals are counted in your result.' },
+  { id: 'odd-market', title: 'Odd Market', category: 'Strategy', description: 'Build three baskets from a small shopping list.', rules: 'Pick exactly three items that match the budget and both tag counts.', help: 'A card with two tags counts toward both. A card with no tags still costs credits and takes one of your three slots. Each order has one solution. Swap items and try again as often as you like. An order earns three, two, or one star depending on which try succeeds.' },
 ];
-function HolidayScene() {
-  return <div className="holiday-scene" aria-hidden="true">
-    <div className="holiday-lights">{Array.from({ length: 24 }, (_, i) => <i key={i} style={{ '--i': i }} />)}</div>
-    <div className="snowfall">{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, '--delay': `${-i * 1.7}s`, '--duration': `${12 + i % 8}s` }} />)}</div>
-    <div className="winter-edge winter-left"><PixelIcon kind="tree" /><PixelIcon kind="tree" /><PixelIcon kind="gift" /></div>
-    <div className="winter-edge winter-right"><PixelIcon kind="snowman" /><PixelIcon kind="tree" /><PixelIcon kind="tree" /></div>
-    <div className="snow-ground" />
-  </div>;
-}
+
 export default function Games() {
-  const [holiday, setHoliday] = useState(true);
-  const [activeGame, setActiveGame] = useState(null);
+  const [holiday, setHoliday] = useState(() => {
+    try { return localStorage.getItem('cf-games-holiday') !== 'off'; } catch { return true; }
+  });
+  const [returned] = useState(() => {
+    try {
+      const entry = JSON.parse(sessionStorage.getItem('cf-login-return'));
+      return games.some(game => game.id === entry?.id) && Number.isInteger(entry.day) && entry.day <= dayNumber() && entry.day >= dayNumber() - 13 ? entry : null;
+    } catch { return null; }
+  });
+  useEffect(() => { try { sessionStorage.removeItem('cf-login-return'); } catch { /* Optional storage. */ } }, []);
+  const [activeGame, setActiveGame] = useState(returned?.id ?? null);
+  const [today, setToday] = useState(dayNumber);
+  const [archivedDay, setArchivedDay] = useState(returned?.day ?? null);
+  const day = Math.max(archivedDay ?? today, today - 13);
   const backButton = useRef(null);
   const playButtons = useRef({});
   const previousGame = useRef(null);
+  const game = games.find(item => item.id === activeGame);
   useEffect(() => {
     if (activeGame) backButton.current?.focus();
     else if (previousGame.current) playButtons.current[previousGame.current]?.focus();
     previousGame.current = activeGame;
   }, [activeGame]);
-  const ActiveGame = games.find(game => game.id === activeGame)?.Component;
   useEffect(() => {
     const previous = document.title;
     document.title = 'For Fun · Caleb Fynewever';
     window.scrollTo(0, 0);
     return () => { document.title = previous; };
   }, []);
+  useEffect(() => {
+    if (activeGame) return;
+    const refresh = () => setToday(dayNumber());
+    const timer = window.setInterval(refresh, 1000 * 30);
+    window.addEventListener('focus', refresh);
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', refresh); };
+  }, [activeGame]);
+  function toggleHoliday() {
+    const next = !holiday;
+    setHoliday(next);
+    try { localStorage.setItem('cf-games-holiday', next ? 'on' : 'off'); } catch { /* The toggle still works for this visit. */ }
+  }
+  function selectGame(id) {
+    if (!id) setToday(dayNumber());
+    setActiveGame(id);
+  }
   return <div className={`games-page ${holiday ? 'holiday-on' : ''}`}>
-    {holiday && <HolidayScene />}
-    <header className="games-header"><Link className="games-home" to="/">caleb fynewever<span> / for fun</span></Link><button className="holiday-toggle" aria-pressed={holiday} onClick={() => setHoliday(value => !value)}><span aria-hidden="true">✳</span> Holiday mode <span className="toggle-track"><span /></span></button></header>
-    <main className="games-main"><div className="games-intro"><h1>For Fun</h1><p>Pick a game. Take a break.</p><span className="winter-label"><PixelIcon kind="star" /> The holiday edition <PixelIcon kind="star" /></span></div>
-      {ActiveGame ? <div className="active-game"><button ref={backButton} className="game-back" onClick={() => setActiveGame(null)}>All games</button><ActiveGame autoStart /></div> : <div className="games-catalog">{games.map(game => <section className="game-preview" key={game.id}><div className="preview-art"><PixelIcon kind={game.icon} /></div><span className="game-category">{game.category}</span><h2>{game.title}</h2><p>{game.description}</p><button ref={node => { playButtons.current[game.id] = node; }} className="game-primary" aria-label={`Play ${game.title}`} onClick={() => setActiveGame(game.id)}>Play</button></section>)}</div>}
-      <p className="games-disclosure"><strong>A little transparency:</strong> This games page is vibe-coded with AI. It’s the only vibed part of my portfolio, just for fun</p>
+    {holiday && <HolidayScene layout={activeGame} />}
+    <header className="games-header">
+      <Link className="games-home" to="/">caleb fynewever<span> / for fun</span></Link>
+      <button className="holiday-toggle" aria-pressed={holiday} onClick={toggleHoliday}><span aria-hidden="true">✳</span> Holiday mode <span className="toggle-track" aria-hidden="true"><span /></span></button>
+    </header>
+    <main className={game ? "games-main in-play" : "games-main"}>
+      <div className="games-intro"><h1>For Fun</h1><p className="games-kicker">{day === today ? 'Daily puzzles' : 'Archive'} · {dateLabel(day)} UTC</p></div>
+      {game ? <div className="active-game">
+        <button ref={backButton} className="game-back" onClick={() => selectGame(null)}>All games</button>
+        <DailyGame key={`${game.id}-${day}`} game={game} day={day} />
+      </div> : <>
+        <div className="arcade-date"><label htmlFor="arcade-date">Puzzle date</label><select id="arcade-date" value={day} onChange={event => { const selected = Number(event.target.value); setArchivedDay(selected === today ? null : selected); }}>
+          {Array.from({ length: 14 }, (_, offset) => <option key={today - offset} value={today - offset}>{offset === 0 ? 'Today' : dateLabel(today - offset)}</option>)}
+        </select></div>
+        <div className="games-catalog">
+        {games.map(({ id, title, category, description }) => {
+          const run = readRun(id, day);
+          const action = run?.result ? 'View result' : run ? 'Resume' : 'Play';
+          return <section className="game-preview" key={id} data-game={id}>
+          <GameCover id={id} />
+          <span className="game-category">{category}</span>
+          <h2>{title}</h2><p>{description}</p>
+          <button ref={node => { playButtons.current[id] = node; }} className="game-primary" aria-label={`${action} · ${title}`} onClick={() => selectGame(id)}>{action}</button>
+        </section>; })}
+      </div></>}
+      <p className="games-disclosure">This games page is vibe-coded with AI. It’s the only vibe-coded part of my portfolio.</p>
     </main>
-    <footer className="games-footer"><span>Made for the fun of it.</span><Link to="/">Back to the portfolio</Link></footer>
+    <footer className="games-footer"><Link to="/">Back to the portfolio</Link></footer>
   </div>;
 }

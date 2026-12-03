@@ -12,7 +12,7 @@ function Home() {
       <div className="hero-content">
         <h1>Caleb<br /><em>Fynewever</em></h1>
         <div className="hero-intro">
-          <p>Hi I'm Caleb, and I love to code.</p>
+          <p>Hi I'm Caleb, and I love to code!</p>
           <div className="hero-links">
             <a href="mailto:caleb.fynewever@gmail.com"><Mail size={16} /> Get in touch</a>
             <a href="https://github.com/caleb-fynewever" target="_blank" rel="noreferrer"><Github size={16} /> GitHub</a>
@@ -25,7 +25,7 @@ function Home() {
     <section id="projects" className="work-section section-shell">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">PROJECTS</p><h2>Things I've built.</h2>
+          <p className="eyebrow">PROJECTS</p><h2>Things I've built</h2>
         </div>
       </div>
       <Projects />
@@ -33,7 +33,7 @@ function Home() {
     <section id="career" className="career-section section-shell">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">CAREER</p><h2>The path so far.</h2>
+          <p className="eyebrow">CAREER</p><h2>The path so far</h2>
         </div>
       </div>
       <Career />
