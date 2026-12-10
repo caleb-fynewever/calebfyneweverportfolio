@@ -47,3 +47,16 @@ test('Lantern Call plays each signal before accepting the return sequence', () =
     jest.useRealTimers();
   }
 });
+
+test('each game gets a distinct playable challenge across ten years of editions', () => {
+  const first = Date.UTC(2026, 11, 11) / 86400000;
+  const seen = Array.from({length:4}, () => new Set());
+  for (let day = first; day < first + 3653; day++) {
+    const {stamp, spool, signals, orders} = pixelPack(day);
+    const signatures = [stamp.rows, spool.map(p => p.word), signals,
+      orders.map(p => [...p.weights].sort((a,b) => a-b))];
+    signatures.forEach((signature,i) => seen[i].add(JSON.stringify(signature)));
+  }
+  expect(seen.map(set => set.size)).toEqual([3653,3653,3653,3653]);
+  expect(pixelPack(first)).toEqual(pixelPack(first));
+});

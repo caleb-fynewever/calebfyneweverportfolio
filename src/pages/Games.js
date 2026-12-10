@@ -39,7 +39,7 @@ function GamesPage() {
 
   const [activeGame, setActiveGame] = useState(returned?.id ?? null);
   const [today, setToday] = useState(dayNumber);
-  const [archivedDay, setArchivedDay] = useState(returned?.day ?? null);
+  const [archivedDay, setArchivedDay] = useState(returned?.day === dayNumber() ? null : returned?.day ?? null);
   const day = Math.max(archivedDay ?? today, today - 13);
 
   const backButton = useRef(null);
@@ -61,7 +61,6 @@ function GamesPage() {
   }, []);
 
   useEffect(() => {
-    if (activeGame) return;
     const refresh = () => setToday(dayNumber());
     const timer = window.setInterval(refresh, 1000 * 30);
     window.addEventListener('focus', refresh);
@@ -69,7 +68,7 @@ function GamesPage() {
       window.clearInterval(timer);
       window.removeEventListener('focus', refresh);
     };
-  }, [activeGame]);
+  }, []);
 
   function toggleHoliday() {
     const next = !holiday;
