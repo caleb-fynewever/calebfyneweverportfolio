@@ -28,7 +28,7 @@ export function isMissingMigrationError(error) {
   if (!error) return false;
   const code = String(error.code || '');
   const msg = String(error.message || '');
-  return code === '42P01' || code === 'PGRST205' || code === '23514' || /game_scores|constraint/i.test(msg);
+  return code === '42P01' || code === 'PGRST205' || code === 'PGRST202' || (code === '23514' && /game_scores_(game_id_check|check)/i.test(msg));
 }
 
 export function scoreRow(user, gameId, day, mode, result) {
@@ -49,13 +49,17 @@ export function scoreRow(user, gameId, day, mode, result) {
 export async function postGameScores(scores) {
   if (!db || !scores.length) return;
   for (const score of scores) {
-    const { error } = await db
-      .from('game_scores')
-      .upsert(score, { onConflict: 'game_id,mode,puzzle_date,player_id' });
+    const { error } = await db.rpc('submit_game_score', {
+      p_game_id: score.game_id, p_mode: score.mode, p_puzzle_date: score.puzzle_date,
+      p_primary_score: score.primary_score, p_sort_dir: score.sort_dir,
+      p_display_metric: score.display_metric, p_secondary_metric: score.secondary_metric,
+      p_elapsed_seconds: score.elapsed_seconds,
+    });
     if (error) {
       if (isMissingMigrationError(error)) {
         const err = new Error('MISSING_SCHEMA');
         err.missingSchema = true;
+        err.code = error.code;
         throw err;
       }
       throw error;

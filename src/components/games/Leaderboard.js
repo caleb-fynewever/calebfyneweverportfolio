@@ -79,9 +79,9 @@ export default function Leaderboard({ game, day, mode = 'daily', best }) {
         if (!active) return;
         setFailed(true);
         if (err?.missingSchema) {
-          setMessage('Your best is saved on this device. Global rankings are temporarily unavailable.');
+          setMessage(`Your best is saved here. The leaderboard needs a database update (${err.code}).`);
         } else {
-          setMessage('Personal best saved on this device. Leaderboard sync is pending.');
+          setMessage(`Your best is saved here. Sync failed${err?.code ? ' (' + err.code + ')' : ''}. Try again.`);
         }
       });
     return () => { active = false; };
