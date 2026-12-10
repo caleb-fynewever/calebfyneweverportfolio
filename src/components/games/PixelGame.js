@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { inkRuns, pixelPack } from './pixelPuzzles';
-import { sfx } from './soundFX';
 
 const glyphs=['◆','✦','●','■'];
 export default function PixelGame({id,day,onFinish,draft,onDraft}) {
@@ -19,7 +18,7 @@ export default function PixelGame({id,day,onFinish,draft,onDraft}) {
     if (!playing) return;
     const timers=[];
     signal.forEach((pad,i)=>{
-      timers.push(setTimeout(()=>{setFlash(pad); sfx.chime(pad);},250+i*760));
+      timers.push(setTimeout(()=>setFlash(pad),250+i*760));
       timers.push(setTimeout(()=>setFlash(null),770+i*760));
     });
     timers.push(setTimeout(()=>{setPlaying(false);setSeen(true);setMessage('Your turn.');},250+signal.length*760));
@@ -27,12 +26,12 @@ export default function PixelGame({id,day,onFinish,draft,onDraft}) {
   },[playing,signal]);
   function advance(detail) {
     if(id!=='stamp-works' && round<2) {
-      change({round:round+1,picks:[]});setMessage(detail);setSeen(false);sfx.chime(round+1);return;
+      change({round:round+1,picks:[]});setMessage(detail);setSeen(false);return;
     }
     const elapsed=Math.max(1,Math.ceil((Date.now()-state.started)/1000));
     const score=elapsed+penalty;
     const metric=Math.floor(score/60)+':'+String(score%60).padStart(2,'0');
-    change({done:true});sfx.win();
+    change({done:true});
     onFinish({title:detail,primaryScore:score,displayMetric:metric,secondaryMetric:penalty+'s penalties',elapsedSeconds:elapsed,detail:'Finished in '+metric+' including '+penalty+'s in penalties.',share:metric+' · daily solved'});
   }
   function choose(i) {setMessage('');change({picks:picks.includes(i)?picks.filter(v=>v!==i):[...picks,i]});}
@@ -52,7 +51,6 @@ export default function PixelGame({id,day,onFinish,draft,onDraft}) {
     function tap(i) {
       const next=[...picks,i];
       if(i!==signal[picks.length]) {change({picks:[],penalty:penalty+5});setSeen(false);setMessage('Missed signal. Watch again (+5s).');return;}
-      sfx.chime(i);
       if(next.length===signal.length) advance('Signal received'); else change({picks:next});
     }
     return <div className="pixel-play"><p>Signal {round+1} / 3 · {signal.length} flashes</p><div className="lanterns">{glyphs.map((g,i)=><button key={g} aria-label={'Lantern '+(i+1)} className={flash===i?'lit':''} disabled={playing||!seen} onClick={()=>tap(i)}>{g}<small>{i+1}</small></button>)}</div><p>{picks.length} / {signal.length} returned</p><button disabled={playing} onClick={()=>{change({picks:[],penalty:penalty+(seen?5:0)});setPlaying(true);setMessage('Watch the flashes.');}}>{playing?'Sending…':seen?'Replay (+5s)':'Watch signal'}</button><p role="status">{message}</p></div>;

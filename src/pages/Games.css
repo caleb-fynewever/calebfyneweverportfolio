@@ -99,8 +99,7 @@
   gap: 8px;
 }
 
-.holiday-toggle,
-.sound-toggle {
+.holiday-toggle {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -110,12 +109,6 @@
   min-height: 40px;
   padding: 4px 8px;
   border-radius: 6px;
-}
-
-.sound-toggle {
-  border: 1px solid var(--edge);
-  background: var(--sheet);
-  font: 500 0.78rem 'DM Mono', monospace;
 }
 
 .toggle-track {

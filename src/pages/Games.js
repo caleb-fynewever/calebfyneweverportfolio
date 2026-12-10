@@ -5,7 +5,6 @@ import GameCover from '../components/games/GameCover';
 import DailyGame, { readRun } from '../components/games/DailyGame';
 import { dateLabel, dayNumber } from '../components/games/dailyPuzzles';
 import { GAMES, GAME_BY_ID } from '../components/games/gameCatalog';
-import { isMuted, setMuted } from '../components/games/soundFX';
 import HolidayScene from '../components/games/HolidayScene';
 import './Games.css';
 
@@ -22,7 +21,6 @@ function GamesPage() {
   const [holiday, setHoliday] = useState(() => {
     try { return localStorage.getItem('cf-games-holiday') !== 'off'; } catch { return true; }
   });
-  const [soundOff, setSoundOff] = useState(isMuted);
 
   const [returned] = useState(() => {
     try {
@@ -79,10 +77,6 @@ function GamesPage() {
     try { localStorage.setItem('cf-games-holiday', next ? 'on' : 'off'); } catch { /* Optional storage */ }
   }
 
-  function toggleSound() {
-    setSoundOff(setMuted(!soundOff));
-  }
-
   function selectGame(id) {
     if (!id) setToday(dayNumber());
     setActiveGame(id);
@@ -96,9 +90,6 @@ function GamesPage() {
         <div className="header-switches">
           <button className="holiday-toggle" aria-pressed={holiday} onClick={toggleHoliday}>
             <span aria-hidden="true">✳</span> Holiday mode <span className="toggle-track" aria-hidden="true"><span /></span>
-          </button>
-          <button className="sound-toggle" aria-pressed={!soundOff} onClick={toggleSound}>
-            {soundOff ? 'Sound off' : 'Sound on'}
           </button>
         </div>
         <AccountControls game={activeGame} day={day} />
@@ -175,7 +166,7 @@ function GamesPage() {
           </>
         )}
 
-        <p className="games-disclosure">This is the only vibe-coded page on my portfolio.</p>
+        <p className="games-disclosure">This is page was vibed.</p>
       </main>
 
       <footer className="games-footer">
