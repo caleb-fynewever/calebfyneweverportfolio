@@ -1,14 +1,9 @@
-// Small illustrations of the mechanics, deliberately independent of today's answers.
-export default function GameCover({ id }) {
-  let art;
-  if (id === 'trailhead') {
-    art = <div className="cover-trail">⚑</div>;
-  } else if (id === 'beacon-field') {
-    art = <div className="cover-radar"><b>✦</b><i>2</i><i>1</i></div>;
-  } else if (id === 'letterlift') {
-    art = <div className="cover-notes"><i /><i /><i /><b>A</b></div>;
-  } else {
-    art = <div className="cover-receipt"><i /><i /><i /><strong>Σ</strong></div>;
-  }
-  return <div className="preview-art" aria-hidden="true">{art}</div>;
+const art = {
+  'stamp-works':['001100','011110','111111','011110','001100'],
+  'word-spool':['111111','011110','010010','011110','111111'],
+  'lantern-call':['001100','010010','111111','011110','010010','011110','111111'],
+  'parcel-scale':['001100','111111','101101','111111','001100','011110'],
+};
+export default function GameCover({id}) {
+  return <div className="preview-art pixel-cover" aria-hidden="true"><div>{art[id].flatMap((row,r)=>[...row].map((p,c)=><i key={r*6+c} style={{opacity:Number(p)}}/>))}</div></div>;
 }

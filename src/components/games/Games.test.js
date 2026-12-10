@@ -1,83 +1,49 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { MemoryRouter } from 'react-router-dom';
-import Games from '../../pages/Games';
-import { beaconPuzzle, trailPuzzle, dayNumber } from './dailyPuzzles';
-import { dispatchPuzzle, marketPuzzle } from './puzzleContent';
+import PixelGame from './PixelGame';
+import {pixelPack} from './pixelPuzzles';
 
-beforeEach(() => {
-  localStorage.clear();
-  jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
-});
-afterEach(() => jest.restoreAllMocks());
-
-function start(title) {
-  render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><Games /></MemoryRouter>);
-  fireEvent.click(screen.getByRole('button', { name: `Play · ${title}` }));
-}
-
-test('catalog gates gameplay and switching holiday mode preserves a draft', () => {
-  const { container } = render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><Games /></MemoryRouter>);
-  expect(screen.getAllByRole('button', { name: /^Play · / })).toHaveLength(4);
-  expect(container.querySelector('canvas.holiday-scene')).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Play · Letterlift' }));
-  expect(container.querySelector('.daily-panel .holiday-scene')).toBeNull();
-  fireEvent.change(screen.getByLabelText('Final word'), { target: { value: 'AB' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Holiday mode' }));
-  expect(container.querySelector('.holiday-scene')).toBeNull();
-  expect(screen.getByLabelText('Final word')).toHaveValue('AB');
-  fireEvent.click(screen.getByRole('button', { name: 'All games' }));
-  expect(screen.getByRole('button', { name: 'Resume · Letterlift' })).toHaveFocus();
-  fireEvent.change(screen.getByLabelText('Puzzle date'), { target: { value: String(dayNumber() - 1) } });
-  expect(screen.getByRole('button', { name: 'Play · Letterlift' })).toBeInTheDocument();
-});
-
-test('Trailhead blocks walls and finishes by moving through the daily maze', () => {
-  start('Trailhead');
-  const { route } = trailPuzzle(dayNumber());
-  route.slice(1).forEach(cell => fireEvent.click(screen.getByRole('button', { name: new RegExp('^Square ' + (cell + 1) + '(,|$)') })));
-  expect(screen.getByText('Trail complete')).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'All games' }));
-  fireEvent.click(screen.getByRole('button', { name: 'View result · Trailhead' }));
-  expect(screen.getByText('Trail complete')).toBeInTheDocument();
-});
-
-test('Beacon Field accepts the unique placement', () => {
-  start('Beacon Field');
-  const { solution } = beaconPuzzle(dayNumber());
-  expect(screen.getByRole('button', { name: 'Check grid' })).toBeDisabled();
-  solution.forEach((column, row) => row > 0 && fireEvent.click(screen.getByRole('button', { name: `Row ${row + 1}, column ${column + 1}, blank` })));
-  fireEvent.click(screen.getByRole('button', { name: 'Check grid' }));
-  expect(screen.getByText('All beacons found')).toBeInTheDocument();
-});
-
-test('Letterlift extracts a letter and can finish with the final word', () => {
-  start('Letterlift');
-  const { answer, clues } = dispatchPuzzle(dayNumber());
-  fireEvent.change(screen.getAllByRole('textbox')[0], { target: { value: clues[0][0] } });
-  fireEvent.click(screen.getByRole('button', { name: 'Check clue 1' }));
-  expect(screen.getByLabelText(`Extracted letter ${answer[0]}`)).toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText('Final word'), { target: { value: answer } });
-  fireEvent.click(screen.getByRole('button', { name: 'Decode' }));
-  expect(screen.getByText('Dispatch decoded')).toBeInTheDocument();
-});
-
-test('Odd Market plays all three briefs and scores first-try orders', () => {
-  start('Odd Market');
-  for (const { solution } of marketPuzzle(dayNumber())) {
-    solution.forEach(([name]) => fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name} `) })));
-    fireEvent.click(screen.getByRole('button', { name: 'Check basket' }));
+test.each(['stamp-works','word-spool','parcel-scale'])('a complete daily %s run submits a timed result',id=>{
+  const finish=jest.fn();
+  const pack=pixelPack(20800);
+  render(<PixelGame id={id} day={20800} onDraft={()=>{}} onFinish={finish}/>);
+  const click=name=>fireEvent.click(screen.getByRole('button',{name}));
+  if(id==='stamp-works'){
+    pack.stamp.grid.forEach((row,r)=>row.forEach((p,c)=>{if(p==='1') click('Row '+(r+1)+', column '+(c+1));}));
+    click('Print stamp');
+  } else if(id==='word-spool'){
+    for(const {word} of pack.spool){
+      for(const pair of word.match(/../g)) fireEvent.click(screen.getAllByRole('button',{name:pair}).find(b=>b.getAttribute('aria-pressed')==='false'));
+      click('Check word');
+    }
+  } else {
+    for(const {weights,target,count} of pack.orders){
+      for(let mask=0;mask<1<<weights.length;mask++){
+        const chosen=weights.filter((_,i)=>mask & (1<<i));
+        if(chosen.length===count && chosen.reduce((a,b)=>a+b,0)===target){chosen.forEach(w=>click(w+' kg'));break;}
+      }
+      click('Weigh parcels');
+    }
   }
-  expect(screen.getByText('Market closed')).toBeInTheDocument();
-  expect(screen.getByText('9/9 stars · 3/3 orders filled')).toBeInTheDocument();
+  expect(finish).toHaveBeenCalledTimes(1);
+  expect(finish.mock.calls[0][0].primaryScore).toBeGreaterThanOrEqual(1);
 });
 
-test('using a hint adds thirty seconds and its cooldown survives returning to the game', () => {
-  start('Letterlift');
-  fireEvent.click(screen.getByRole('button', { name: 'Reveal a clue (+30s)' }));
-  expect(screen.getByText('Includes 30s hint penalty')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: /Reveal in/ })).toBeDisabled();
-  fireEvent.click(screen.getByRole('button', { name: 'All games' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Resume · Letterlift' }));
-  expect(screen.getByRole('button', { name: /Reveal in/ })).toBeDisabled();
+test('Lantern Call plays each signal before accepting the return sequence', () => {
+  jest.useFakeTimers();
+  try {
+    const finish = jest.fn();
+    render(<PixelGame id="lantern-call" day={20800} onDraft={() => {}} onFinish={finish} />);
+    for (const signal of pixelPack(20800).signals) {
+      fireEvent.click(screen.getByRole('button', {name: 'Watch signal'}));
+      expect(screen.getByRole('button', {name: 'Lantern 1'})).toBeDisabled();
+      act(() => jest.runAllTimers());
+      for (const pad of signal) {
+        fireEvent.click(screen.getByRole('button', {name: 'Lantern ' + (pad + 1)}));
+      }
+    }
+    expect(finish).toHaveBeenCalledTimes(1);
+  } finally {
+    jest.useRealTimers();
+  }
 });

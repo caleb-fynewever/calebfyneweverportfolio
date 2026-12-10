@@ -1,66 +1,152 @@
 import { useEffect, useState } from 'react';
-import { db, useAccount, postTimes, scoreRow } from './GameAccount';
+import { db, useAccount, postGameScores, scoreRow, isMissingMigrationError } from './GameAccount';
+import { utcDateIso, dateLabel } from './dailyPuzzles';
 
 export function formatTime(seconds) {
-  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  const s = Math.max(0, Math.round(seconds));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 }
 
-export default function Leaderboard({ game, day, run }) {
-  const {user,name} = useAccount();
+export function formatCentis(centis) {
+  const total = Math.max(0, Math.round(centis));
+  const mins = Math.floor(total / 6000);
+  const secs = Math.floor((total % 6000) / 100);
+  const cs = total % 100;
+  return `${mins}:${String(secs).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+}
+
+export default function Leaderboard({ game, day, mode = 'daily', best }) {
+  const { user, name } = useAccount();
   const [rows, setRows] = useState(null);
   const [message, setMessage] = useState('');
-  const [loadError, setLoadError] = useState(false);
+  const [loadError, setLoadError] = useState(null);
   const [scope, setScope] = useState('daily');
   const [revision, setRevision] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
-  const puzzleDate = new Date(day * 86400000).toISOString().slice(0, 10);
+
+  const puzzleDate = mode === 'endless' ? '1970-01-01' : utcDateIso(day);
+  const effectiveScope = mode === 'endless' ? 'daily' : scope;
 
   useEffect(() => {
     if (!db) return;
     let current = true;
-    setLoadError(false);
+    setLoadError(null);
     setRows(null);
-    const table = scope === 'daily' ? 'puzzle_scores' : 'puzzle_personal_bests';
-    let query = db.from(table).select('player_label,total_seconds').eq('game_id', game.id);
-    if (scope === 'daily') query = query.eq('puzzle_date', puzzleDate);
-    query.order('total_seconds').order('created_at').limit(25)
+
+    const table = effectiveScope === 'daily' ? 'game_scores' : 'game_personal_bests';
+    let query = db
+      .from(table)
+      .select('player_label,primary_score,display_metric,secondary_metric')
+      .eq('game_id', game.id)
+      .eq('mode', mode);
+
+    if (effectiveScope === 'daily') {
+      query = query.eq('puzzle_date', puzzleDate);
+    }
+
+    query
+      .order('primary_score', { ascending: game.sortDir === 'asc' })
+      .order('updated_at', { ascending: true })
+      .limit(25)
       .then(({ data, error }) => {
         if (!current) return;
-        setLoadError(Boolean(error));
-        setRows(data ?? []);
+        if (error) {
+          setLoadError(isMissingMigrationError(error) ? 'migration' : 'fetch');
+          setRows([]);
+        } else {
+          setRows(data ?? []);
+        }
       });
+
     return () => { current = false; };
-  }, [game.id, puzzleDate, revision, scope]);
+  }, [game.id, game.sortDir, mode, puzzleDate, revision, effectiveScope]);
+
+  const submissionKey = best ? `${best.primaryScore}:${best.displayMetric}` : '';
 
   useEffect(() => {
-    if (!db || !user || !name || !run.result || (!run.autoPost && !attempt)) return;
+    if (!db || !user || !name || !best || best.primaryScore == null) return;
     let active = true;
     setFailed(false);
-    setMessage('Saving your time…');
-    postTimes([scoreRow(user, game.id, day, run)]).then(() => {
-      if (!active) return;
-      setMessage('Your time is on the leaderboard.');
-      setRevision(value => value + 1);
-    }).catch(() => {
-      if (!active) return;
-      setFailed(true);
-      setMessage('Your finish is saved on this device. Leaderboard sync is pending.');
-    });
+    setMessage('Syncing best score…');
+    postGameScores([scoreRow(user, game.id, day, mode, best)])
+      .then(() => {
+        if (!active) return;
+        setMessage('Your personal best is live on the leaderboard.');
+        setRevision(v => v + 1);
+      })
+      .catch(err => {
+        if (!active) return;
+        setFailed(true);
+        if (err?.missingSchema) {
+          setMessage('Your best is saved on this device. Global rankings are temporarily unavailable.');
+        } else {
+          setMessage('Personal best saved on this device. Leaderboard sync is pending.');
+        }
+      });
     return () => { active = false; };
-  }, [user, name, game.id, day, run, attempt]);
+  }, [user, name, game.id, day, mode, submissionKey, attempt, best]);
 
-  return <section className="leaderboard" aria-label="Global leaderboard">
-    <h3>Leaderboard</h3><p>{game.title} · {scope === 'daily' ? puzzleDate : 'Personal bests'} · fastest times worldwide</p>
-    {db && <div className="arcade-tools" aria-label="Leaderboard period">
-      <button aria-pressed={scope === 'daily'} onClick={() => setScope('daily')}>This puzzle</button>
-      <button aria-pressed={scope === 'all'} onClick={() => setScope('all')}>All time</button>
-    </div>}
-    {!db ? <p>Online rankings open once the leaderboard is connected. Your time is saved on this device.</p> : <>
-      {loadError ? <button onClick={() => setRevision(value => value + 1)}>Retry loading times</button> : rows === null ? <p>Loading times…</p> : rows.length ? <ol>{rows.map((row, i) => <li key={i}><span>{row.player_label}</span><b>{formatTime(row.total_seconds)}</b></li>)}</ol> : <p>No times posted yet.</p>}
-      {user && name && run.result && (failed || (!run.autoPost && !attempt)) && <button onClick={() => setAttempt(n => n + 1)}>{failed ? 'Retry sync' : 'Post previous result'}</button>}
-      {!user && run.autoPost && <p>Your time is saved here. Sign in to post it to the leaderboard.</p>}
-      {message && <p role="status">{message}</p>}
-    </>}
-  </section>;
+  return (
+    <section className="leaderboard" aria-label="Global leaderboard">
+      <div className="leaderboard-head">
+        <div>
+          <h3>Leaderboard</h3>
+          <p>
+            {scope === 'daily' ? dateLabel(day) : 'Across all puzzles'} ·{' '}
+            {game.sortDir === 'asc' ? 'Fastest time first' : 'highest score wins'}
+          </p>
+        </div>
+        {db && mode === 'daily' && (
+          <div className="arcade-tools lb-period" role="group" aria-label="Leaderboard period">
+            <button aria-pressed={scope === 'daily'} onClick={() => setScope('daily')}>This puzzle</button>
+            <button aria-pressed={scope === 'all'} onClick={() => setScope('all')}>All time</button>
+          </div>
+        )}
+      </div>
+
+      {best && <div className="lb-personal"><span>Your best on this puzzle</span><b>{best.displayMetric}</b></div>}
+      {!db ? (
+        <p>Global rankings are offline.</p>
+      ) : (
+        <>
+          {loadError === 'migration' ? (
+            <p className="leaderboard-note">
+              Global rankings are temporarily unavailable.
+            </p>
+          ) : loadError === 'fetch' ? (
+            <button onClick={() => setRevision(v => v + 1)}>Retry loading leaderboard</button>
+          ) : rows === null ? (
+            <p>Loading rankings…</p>
+          ) : rows.length ? (
+            <ol className="leaderboard-list">
+              {rows.map((row, i) => {
+                const isMe = Boolean(name && row.player_label === name);
+                return (
+                  <li key={`${row.player_label}-${i}`} className={isMe ? 'is-me' : ''}>
+                    <span className="lb-rank">{i + 1}</span>
+                    <span className="lb-player">
+                      {row.player_label}
+                      {isMe && <em className="lb-you">you</em>}
+                    </span>
+                    <span className="lb-meta">{row.secondary_metric}</span>
+                    <b className="lb-score">{row.display_metric}</b>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : (
+            <p>No times posted yet.</p>
+          )}
+          {user && name && best && failed && (
+            <button className="lb-retry" onClick={() => setAttempt(n => n + 1)}>Retry sync</button>
+          )}
+          {!user && best && (
+            <p className="leaderboard-note">Your best run is saved locally. Sign in with Google above to claim your spot on the global leaderboard.</p>
+          )}
+          {message && <p className="leaderboard-status" role="status">{message}</p>}
+        </>
+      )}
+    </section>
+  );
 }
