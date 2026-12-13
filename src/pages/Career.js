@@ -1,9 +1,9 @@
 import "./Career.css";
 
 const experience = [
-  { period: "Summer 2026", role: "WISE Intern - Device Embedded Systems", company: "Medtronic PLC · Mounds View, MN", detail: "" },
-  { period: "2023 — 2026", role: "Programming Captain", company: "FRC 2052 · KnightKrawler", detail: "Led the programming team in developing and maintaining the robot's codebase over 3 seasons." },
-  { period: "EDUCATION", role: "University of Minnesota", company: "B.S. Computer Engineering, Expected May 2030", detail: "University Honors Student" },
+  { period: "summer '26", role: "WISE Intern - Device Embedded Systems", company: "Medtronic PLC · Mounds View, MN", detail: "" },
+  { period: "'23 - '26", role: "Programming Captain", company: "FRC 2052 · KnightKrawler", detail: "Led the programming team in developing and maintaining the robot's codebase over 3 seasons." },
+  { period: "education", role: "University of Minnesota", company: "B.S. Computer Engineering, Expected May 2030", detail: "University Honors Student, Gopher Motorsports" },
 ];
 
 function Career() {

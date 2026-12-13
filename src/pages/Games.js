@@ -55,7 +55,7 @@ function GamesPage() {
 
   useEffect(() => {
     const previous = document.title;
-    document.title = 'For Fun · Caleb Fynewever';
+    document.title = 'games - caleb fynewever';
     window.scrollTo(0, 0);
     return () => { document.title = previous; };
   }, []);
@@ -85,10 +85,10 @@ function GamesPage() {
     <div className={`games-page ${holiday ? 'holiday-on' : ''}`}>
       {holiday && <HolidayScene layout={activeGame} />}
       <header className="games-header">
-        <Link className="games-home" to="/">caleb fynewever<span> / for fun</span></Link>
+        <Link className="games-home" to="/">caleb fynewever<span> / games</span></Link>
         <div className="header-switches">
           <button className="holiday-toggle" aria-pressed={holiday} onClick={toggleHoliday}>
-            <span aria-hidden="true">✳</span> Holiday mode <span className="toggle-track" aria-hidden="true"><span /></span>
+            <span aria-hidden="true">✳</span> holiday mode <span className="toggle-track" aria-hidden="true"><span /></span>
           </button>
         </div>
         <AccountControls game={activeGame} day={day} />
@@ -96,15 +96,12 @@ function GamesPage() {
 
       <main className={game ? 'games-main in-play' : 'games-main'}>
         <div className="games-intro">
-          <h1>For Fun</h1>
-          <p className="games-kicker">
-            {day === today ? 'Daily seeded arcade' : 'Archive'} · {dateLabel(day)} UTC
-          </p>
+          <h1>daily games</h1>
         </div>
 
         {game ? (
           <div className="active-game">
-            <button ref={backButton} className="game-back" onClick={() => selectGame(null)}>All games</button>
+            <button ref={backButton} className="game-back" onClick={() => selectGame(null)}>all games</button>
             {ready && (!user || name) ? (
               <DailyGame key={`${user || 'guest'}-${game.id}-${day}`} game={game} day={day} />
             ) : (
@@ -114,7 +111,7 @@ function GamesPage() {
         ) : (
           <>
             <div className="arcade-date">
-              <label htmlFor="arcade-date">Puzzle date</label>
+              <label htmlFor="arcade-date">puzzle date:</label>
               <select
                 id="arcade-date"
                 value={day}
@@ -125,7 +122,7 @@ function GamesPage() {
               >
                 {Array.from({ length: 14 }, (_, offset) => (
                   <option key={today - offset} value={today - offset}>
-                    {offset === 0 ? 'Today' : dateLabel(today - offset)}
+                    {offset === 0 ? 'today' : dateLabel(today - offset)}
                   </option>
                 ))}
               </select>
@@ -134,7 +131,7 @@ function GamesPage() {
             <div className="games-catalog">
               {GAMES.map(({ id, title, category, description, supportsEndless }) => {
                 const run = readRun(id, day, user, 'daily');
-                const action = run?.draft?.done ? 'View result' : run?.draft ? 'Resume' : 'Play';
+                const action = run?.draft?.done ? 'view result' : run?.draft ? 'resume' : 'play';
                 return (
                   <section className="game-preview" key={id} data-game={id}>
                     <GameCover id={id} />
@@ -151,11 +148,11 @@ function GamesPage() {
                         {action}
                       </button>
                       {run?.best ? (
-                        <span className="preview-best">Best: {run.best.displayMetric}</span>
+                        <span className="preview-best">best: {run.best.displayMetric}</span>
                       ) : supportsEndless ? (
-                        <span className="preview-mode-tag">Daily + Endless</span>
+                        <span className="preview-mode-tag">daily + endless</span>
                       ) : (
-                        <span className="preview-mode-tag">Daily puzzle</span>
+                        <span className="preview-mode-tag">daily puzzle</span>
                       )}
                     </div>
                   </section>
@@ -165,11 +162,11 @@ function GamesPage() {
           </>
         )}
 
-        <p className="games-disclosure">This is page was vibed.</p>
+        <p className="games-disclosure">this is page was vibed thx codex</p>
       </main>
 
       <footer className="games-footer">
-        <Link to="/">Back to the portfolio</Link>
+        <Link to="/">back to the portfolio</Link>
       </footer>
     </div>
   );

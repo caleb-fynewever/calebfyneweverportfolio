@@ -8,24 +8,24 @@ import Career from "./Career";
 function Home() {
   return <main>
     <section id="top" className="hero section-shell">
-      <p className="eyebrow">PORTFOLIO</p>
+      <p className="eyebrow"></p>
       <div className="hero-content">
         <h1>Caleb<br /><em>Fynewever</em></h1>
         <div className="hero-intro">
-          <p>Hi I'm Caleb, and I love to code!</p>
+          <p>hi i'm caleb, welcome to my portfolio!</p>
           <div className="hero-links">
-            <a href="mailto:caleb.fynewever@gmail.com"><Mail size={16} /> Get in touch</a>
-            <a href="https://github.com/caleb-fynewever" target="_blank" rel="noreferrer"><Github size={16} /> GitHub</a>
-            <a href="https://linkedin.com/in/calebfynewever" target="_blank" rel="noreferrer"><FaLinkedin size={16} /> LinkedIn</a>
+            <a href="mailto:caleb.fynewever@gmail.com"><Mail size={16} /> get in touch</a>
+            <a href="https://github.com/caleb-fynewever" target="_blank" rel="noreferrer"><Github size={16} /> github</a>
+            <a href="https://linkedin.com/in/calebfynewever" target="_blank" rel="noreferrer"><FaLinkedin size={16} /> linkedin</a>
           </div>
         </div>
       </div>
-      <button className="scroll-cue" onClick={() => document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" })}><ArrowDown size={17} /> Scroll</button>
+      <button className="scroll-cue" onClick={() => document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" })}><ArrowDown size={17} /> scroll</button>
     </section>
     <section id="projects" className="work-section section-shell">
       <div className="section-heading">
         <div>
-          <h2>PROJECTS</h2>
+          <h2>things i've worked on</h2>
         </div>
       </div>
       <Projects />
@@ -33,14 +33,14 @@ function Home() {
     <section id="career" className="career-section section-shell">
       <div className="section-heading">
         <div>
-          <h2>CAREER</h2>
+          <h2>career</h2>
         </div>
       </div>
       <Career />
     </section>
     <footer className="site-footer section-shell">
-      <p>Built by Caleb Fynewever</p>
-      <a href="mailto:caleb.fynewever@gmail.com">Say hello! <ArrowUpRight size={16} /></a>
+      <p>built by caleb fynewever</p>
+      <a href="mailto:caleb.fynewever@gmail.com">say hello <ArrowUpRight size={16} /></a>
     </footer>
   </main>;
 }

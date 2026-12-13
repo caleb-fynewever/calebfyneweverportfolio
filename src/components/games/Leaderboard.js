@@ -68,20 +68,20 @@ export default function Leaderboard({ game, day, mode = 'daily', best }) {
     if (!db || !user || !name || !best || best.primaryScore == null) return;
     let active = true;
     setFailed(false);
-    setMessage('Syncing best score…');
+    setMessage('syncing best score…');
     postGameScores([scoreRow(user, game.id, day, mode, best)])
       .then(() => {
         if (!active) return;
-        setMessage('Your personal best is live on the leaderboard.');
+        setMessage('your personal best is live on the leaderboard!');
         setRevision(v => v + 1);
       })
       .catch(err => {
         if (!active) return;
         setFailed(true);
         if (err?.missingSchema) {
-          setMessage(`Your best is saved here. The leaderboard needs a database update (${err.code}).`);
+          setMessage(`your best is saved here, the leaderboard needs a database update (${err.code}).`);
         } else {
-          setMessage(`Your best is saved here. Sync failed${err?.code ? ' (' + err.code + ')' : ''}. Try again.`);
+          setMessage(`sync failed${err?.code ? ' (' + err.code + ')' : ''}`);
         }
       });
     return () => { active = false; };
@@ -91,33 +91,33 @@ export default function Leaderboard({ game, day, mode = 'daily', best }) {
     <section className="leaderboard" aria-label="Global leaderboard">
       <div className="leaderboard-head">
         <div>
-          <h3>Leaderboard</h3>
+          <h3>leaderboard</h3>
           <p>
-            {scope === 'daily' ? dateLabel(day) : 'Across all puzzles'} ·{' '}
-            {game.sortDir === 'asc' ? 'Fastest time first' : 'highest score wins'}
+            {scope === 'daily' ? dateLabel(day) : 'across all puzzles'} ·{' '}
+            {game.sortDir === 'asc' ? 'fastest time first' : 'highest score wins'}
           </p>
         </div>
         {db && mode === 'daily' && (
           <div className="arcade-tools lb-period" role="group" aria-label="Leaderboard period">
-            <button aria-pressed={scope === 'daily'} onClick={() => setScope('daily')}>This puzzle</button>
-            <button aria-pressed={scope === 'all'} onClick={() => setScope('all')}>All time</button>
+            <button aria-pressed={scope === 'daily'} onClick={() => setScope('daily')}>this puzzle</button>
+            <button aria-pressed={scope === 'all'} onClick={() => setScope('all')}>all time</button>
           </div>
         )}
       </div>
 
-      {best && <div className="lb-personal"><span>Your best on this puzzle</span><b>{best.displayMetric}</b></div>}
+      {best && <div className="lb-personal"><span>your best on this puzzle</span><b>{best.displayMetric}</b></div>}
       {!db ? (
-        <p>Global rankings are offline.</p>
+        <p>global rankings are offline sorry</p>
       ) : (
         <>
           {loadError === 'migration' ? (
             <p className="leaderboard-note">
-              Global rankings are temporarily unavailable.
+              oops, global rankings are temporarily unavailable
             </p>
           ) : loadError === 'fetch' ? (
-            <button onClick={() => setRevision(v => v + 1)}>Retry loading leaderboard</button>
+            <button onClick={() => setRevision(v => v + 1)}>retry loading leaderboard</button>
           ) : rows === null ? (
-            <p>Loading rankings…</p>
+            <p>loading rankings…</p>
           ) : rows.length ? (
             <ol className="leaderboard-list">
               {rows.map((row, i) => {
@@ -136,13 +136,13 @@ export default function Leaderboard({ game, day, mode = 'daily', best }) {
               })}
             </ol>
           ) : (
-            <p>No times posted yet.</p>
+            <p>no times posted yet. be the first!</p>
           )}
           {user && name && best && failed && (
-            <button className="lb-retry" onClick={() => setAttempt(n => n + 1)}>Retry sync</button>
+            <button className="lb-retry" onClick={() => setAttempt(n => n + 1)}>retry sync</button>
           )}
           {!user && best && (
-            <p className="leaderboard-note">Your best run is saved locally. Sign in with Google above to claim your spot on the global leaderboard.</p>
+            <p className="leaderboard-note">sign in with Google above to claim your spot on the global leaderboard.</p>
           )}
           {message && <p className="leaderboard-status" role="status">{message}</p>}
         </>

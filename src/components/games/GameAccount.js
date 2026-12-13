@@ -166,7 +166,7 @@ export function AccountProvider({ children }) {
       }
       if (active) setReady(true);
     })().catch(() => {
-      if (active) setError('Could not load your profile or saved games.');
+      if (active) setError('could not load your profile or saved games.');
     });
     return () => { active = false; };
   }, [user, version]);
@@ -190,7 +190,7 @@ export function AccountControls({ game, day }) {
     setMessage('');
     try {
       if (!db) {
-        setMessage('Online accounts are unavailable on this build.');
+        setMessage('online accounts are unavailable on this build.');
         return;
       }
       if (!user) {
@@ -203,14 +203,14 @@ export function AccountControls({ game, day }) {
       } else {
         const { error: insErr } = await db.from('game_profiles').insert({ player_id: user, username: draft.trim() });
         if (insErr?.code === '23505') {
-          setMessage('That username is taken. Try another.');
+          setMessage('that username is taken dude. try another.');
           return;
         }
         if (insErr) throw insErr;
         retry();
       }
     } catch {
-      setMessage('Account request failed. Please try again.');
+      setMessage('account request failed sorry. please try again.');
     } finally {
       setBusy(false);
     }
@@ -218,7 +218,7 @@ export function AccountControls({ game, day }) {
 
   return (
     <div className="game-account">
-      {!user && <button onClick={act} disabled={busy}>Sign in with Google</button>}
+      {!user && <button onClick={act} disabled={busy}>sign in with google</button>}
       {user && (
         <>
           <strong>{name || 'Google account'}</strong>{' '}
@@ -226,7 +226,7 @@ export function AccountControls({ game, day }) {
             onClick={async () => {
               const { error: outErr } = await db.auth.signOut();
               setDraft('');
-              setMessage(outErr ? 'Sign-out failed. Try again.' : '');
+              setMessage(outErr ? 'sign-out failed sorry. try again.' : '');
             }}
           >
             Sign out
@@ -236,7 +236,7 @@ export function AccountControls({ game, day }) {
       {user && ready && !name && (
         <form onSubmit={act}>
           <label>
-            Choose your leaderboard username{' '}
+            choose your leaderboard username please{' '}
             <input
               required
               pattern="[A-Za-z0-9_]{3,20}"
@@ -246,13 +246,12 @@ export function AccountControls({ game, day }) {
               onChange={e => setDraft(e.target.value)}
             />
           </label>
-          <small>3–20 letters, numbers or underscores. Your name appears on public rankings.</small>
-          <button disabled={busy}>Save username</button>
+          <button disabled={busy}>save username</button>
         </form>
       )}
       {error && (
         <p role="status">
-          {error} <button onClick={retry}>Retry</button>
+          {error} <button onClick={retry}>retry</button>
         </p>
       )}
       {message && <p role="status">{message}</p>}

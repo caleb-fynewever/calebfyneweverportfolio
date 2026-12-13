@@ -20,11 +20,11 @@ function NavBar() {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   }
   return <header className="site-header">
-    <button className="wordmark" onClick={() => scrollToSection("top")} aria-label="Back to top">CF<span>.</span></button>
+    <button className="wordmark" onClick={() => scrollToSection("top")} aria-label="Back to top">CF</button>
     <nav className="site-nav" aria-label="Main navigation">
       <button onClick={() => scrollToSection("projects")}>Work</button>
       <button onClick={() => scrollToSection("career")}>Career</button>
-      <Link to="/games">For Fun</Link>
+      <Link to="/games">Games</Link>
     </nav>
   </header>;
 }
