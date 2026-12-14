@@ -1,10 +1,10 @@
 import React from "react";
 import "./ProjectTile.css";
-import ClickableTile from "../clickableTile/ClickableTile";
+import ExpandableTile from "../expandableTile/ExpandableTile";
 
-export default function ProjectTile({ projectTitle, languages, link }) {
+export default function ProjectTile({ projectTitle, languages, expandedContent }) {
   return (
-    <ClickableTile
+    <ExpandableTile
       content={
         <>
           <h2 className="project-tile-title"> {projectTitle} </h2>
@@ -36,7 +36,7 @@ export default function ProjectTile({ projectTitle, languages, link }) {
           </ul>
         </>
       }
-      link={link}
+      expandedContent={expandedContent}
     />
   );
 }

@@ -16,8 +16,8 @@ const projects = [
 ];
 
 function Projects() {
-  return <div className="projects-section">{projects.map(([projectTitle, languages, link]) =>
-    <ProjectTile key={projectTitle} projectTitle={projectTitle} languages={languages} link={link} />)}
+  return <div className="projects-section">{projects.map(([projectTitle, languages, expandedContent]) =>
+    <ProjectTile key={projectTitle} projectTitle={projectTitle} languages={languages} expandedContent={expandedContent} />)}
   </div>;
 }
 
