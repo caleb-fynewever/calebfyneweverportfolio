@@ -1,6 +1,7 @@
 import "./Home.css";
 import { ArrowDown, ArrowUpRight, Github, Mail } from "lucide-react";
 import { FaLinkedin } from 'react-icons/fa';
+import { Link } from "react-router-dom";
 import Projects from "./Projects";
 import Career from "./Career";
 
@@ -40,7 +41,11 @@ function Home() {
     </section>
     <footer className="site-footer section-shell">
       <p>built by caleb fynewever</p>
-      <a href="mailto:caleb.fynewever@gmail.com">say hello <ArrowUpRight size={16} /></a>
+      <div className="site-footer-links">
+        <Link to="/privacy-policy">privacy policy</Link>
+        <Link to="/terms-of-service">terms of service</Link>
+        <a href="mailto:caleb.fynewever@gmail.com">say hello <ArrowUpRight size={16} /></a>
+      </div>
     </footer>
   </main>;
 }

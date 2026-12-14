@@ -310,6 +310,8 @@
   border-top: 1px solid var(--edge);
   padding: 20px 0;
   font-size: 0.9rem;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .game-back,

@@ -2,5 +2,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const build = path.join(__dirname, '..', 'build');
-fs.mkdirSync(path.join(build, 'games'), { recursive: true });
-fs.copyFileSync(path.join(build, 'index.html'), path.join(build, 'games', 'index.html'));
+for (const route of ['games', 'privacy-policy', 'terms-of-service']) {
+  const directory = path.join(build, route);
+  fs.mkdirSync(directory, { recursive: true });
+  fs.copyFileSync(path.join(build, 'index.html'), path.join(directory, 'index.html'));
+}

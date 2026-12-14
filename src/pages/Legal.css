@@ -1,0 +1,54 @@
+.legal-page {
+    min-height: 100svh;
+    padding-top: 9rem;
+    padding-bottom: 4rem;
+}
+
+.legal-content {
+    max-width: 760px;
+}
+
+.legal-eyebrow {
+    margin: 0 0 1rem;
+    color: var(--accent);
+    font: 500 0.68rem "DM Mono", monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.legal-content h1 {
+    margin: 0 0 2rem;
+    font-size: clamp(2.75rem, 8vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.07em;
+}
+
+.legal-copy {
+    min-height: 180px;
+    font-size: 1rem;
+    line-height: 1.75;
+    white-space: pre-wrap;
+}
+
+.legal-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.legal-switcher a,
+.legal-home-link {
+    color: var(--ink);
+    font: 500 0.72rem "DM Mono", monospace;
+    text-underline-offset: 4px;
+}
+
+.legal-switcher a[aria-current="page"] {
+    color: var(--accent);
+}
+
+.legal-home-link {
+    display: inline-block;
+    margin-top: 2rem;
+}

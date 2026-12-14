@@ -1,0 +1,21 @@
+Effective Date: December 14, 2026
+
+Welcome to Caleb Fynewever Games on https://calebfynewever.com/games (part of https://calebfynewever.com). By playing the games or signing in, you agree to these simple terms.
+
+1. Using the Site
+The games here are for your personal entertainment. Play fair—don't try to hack the site, cheat leaderboards, scrape data, or mess with other players' experiences.
+
+2. Google Sign-In & Accounts
+You can sign in with your Google account (powered by Supabase) to save your game progress and scores. You are responsible for keeping your account secure, and we may suspend accounts that abuse the site.
+
+3. Content & Platform
+All games hosted on this site belong to their respective owners and creators. The site layout, branding, and custom platform features belong to Caleb Fynewever. Please don't copy, scrape, or redistribute the site or its content without permission.
+
+4. Privacy
+Your account info and saved game data are handled according to our Privacy Policy.
+
+5. Updates & Availability
+Games and features may be updated, changed, or taken offline at any time. We aren't responsible if an update resets a score or if the site goes down temporarily.
+
+6. Contact
+Questions? Reach out at caleb.fynewever@gmail.com

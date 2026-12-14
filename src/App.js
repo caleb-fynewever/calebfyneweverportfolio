@@ -2,9 +2,10 @@ import "./App.css";
 import { BrowserRouter, Link, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import Home from "./pages/Home";
 import Games from "./pages/Games";
+import Legal from "./pages/Legal";
 
 function App() {
-  return <BrowserRouter><NavBar /><Routes><Route path="/" element={<Home />} /><Route path="/games" element={<Games />} /><Route path="*" element={<Home />} /></Routes></BrowserRouter>;
+  return <BrowserRouter><NavBar /><Routes><Route path="/" element={<Home />} /><Route path="/games" element={<Games />} /><Route path="/privacy-policy" element={<Legal type="privacy" />} /><Route path="/terms-of-service" element={<Legal type="terms" />} /><Route path="*" element={<Home />} /></Routes></BrowserRouter>;
 }
 
 function NavBar() {

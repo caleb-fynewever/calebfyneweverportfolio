@@ -166,6 +166,13 @@
     font-size: 0.8rem;
 }
 
+.site-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
 @media (max-width: 720px) {
     .section-shell {
         padding-left: 6vw;
@@ -207,5 +214,10 @@
     .site-nav button,
     .site-nav a {
         font-size: 0.61rem;
+    }
+
+    .site-footer {
+        align-items: flex-start;
+        flex-direction: column;
     }
 }
