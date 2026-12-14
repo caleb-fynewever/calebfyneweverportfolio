@@ -1013,6 +1013,20 @@
   padding: 6px 12px;
 }
 
+.game-account .google-sign-in-button {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  line-height: 0;
+  padding: 0;
+}
+
+.google-sign-in-button img {
+  display: block;
+  height: 40px;
+  width: 180px;
+}
+
 .game-account form {
   display: grid;
   gap: 8px;

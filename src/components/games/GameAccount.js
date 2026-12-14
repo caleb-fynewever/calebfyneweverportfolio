@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { utcDateIso } from './dailyPuzzles';
 import { GAME_BY_ID, GAME_IDS } from './gameCatalog';
+import googleSignInButton from '../../assets/signin-assets/google-sign-in@4x.png';
 
 const url = process.env.REACT_APP_SUPABASE_URL;
 const key = process.env.REACT_APP_SUPABASE_PUBLISHABLE_KEY;
@@ -218,7 +219,17 @@ export function AccountControls({ game, day }) {
 
   return (
     <div className="game-account">
-      {!user && <button onClick={act} disabled={busy}>sign in with google</button>}
+      {!user && (
+        <button
+          type="button"
+          onClick={act}
+          disabled={busy}
+          className="google-sign-in-button"
+          aria-label="Sign in with Google"
+        >
+          <img src={googleSignInButton} alt="" width="180" height="40" />
+        </button>
+      )}
       {user && (
         <>
           <strong>{name || 'Google account'}</strong>{' '}
