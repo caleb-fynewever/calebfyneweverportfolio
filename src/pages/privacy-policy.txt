@@ -1,0 +1,44 @@
+Privacy Policy
+Effective Date: December 14, 2026
+
+Caleb Fynewever Games ("we," "our," or "us") operates https://calebfynewever.com/games on https://calebfynewever.com (the "Service"). This Privacy Policy explains how we collect, use, store, and protect your information when you access the games and sign in using Google OAuth.
+
+1. Information We Collect
+When you create an account or sign in with Google, we receive the following basic profile information authorized by you:
+- Name: To display your player profile and leaderboards (if applicable).
+- Email Address: To identify your account, authenticate your login, and save your game progress.
+- Profile Picture: To display your avatar inside the Service (if applicable).
+
+We also automatically collect basic technical data necessary to keep the Service running securely, such as IP addresses, browser type, and authentication session logs.
+
+2. How We Use Your Information
+We use the information collected strictly to:
+- Authenticate your identity and manage your user session.
+- Save game progress, scores, and user preferences across sessions on https://calebfynewever.com/games.
+- Communicate critical account updates, security alerts, or support responses.
+
+We do not sell, rent, trade, or share your Google user data with third-party advertisers or data brokers.
+
+3. Google API Services User Data Policy
+Our use and transfer to any other app of information received from Google APIs will adhere to the Google API Services User Data Policy, including the Limited Use requirements. We only request the minimum scopes required (openid, email, and profile) to authenticate your account.
+
+4. Data Storage and Security
+Your authentication data, game progress, and user records are securely stored and encrypted using Supabase infrastructure. We implement industry-standard security measures (including HTTPS encryption and row-level security policies) to protect your personal data against unauthorized access, alteration, or destruction.
+
+5. Data Retention and Deletion
+We retain your personal information only for as long as your account remains active or as needed to provide you the Service. You may request the deletion of your account and all associated game and personal data at any time by contacting us at caleb.fynewever@gmail.com. Upon request, your data will be permanently deleted from our active databases within 30 days.
+
+6. Third-Party Services
+We rely on trusted infrastructure providers to operate the Service:
+- Google OAuth: For user authentication.
+- Supabase: For database hosting, game state storage, and authentication management.
+
+These providers only process your data on our behalf and are bound by strict confidentiality and security obligations.
+
+7. Changes to This Policy
+We may update this Privacy Policy from time to time. Any changes will be posted on this page with an updated effective date.
+
+8. Contact Us
+If you have any questions about this Privacy Policy or your data, contact us at:
+- Email: caleb.fynewever@gmail.com
+- Website: https://calebfynewever.com/games

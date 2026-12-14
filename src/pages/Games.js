@@ -167,6 +167,11 @@ function GamesPage() {
 
       <footer className="games-footer">
         <Link to="/">back to the portfolio</Link>
+        <div>
+          <Link to="/privacy-policy">privacy policy</Link>
+          {' · '}
+          <Link to="/terms-of-service">terms of service</Link>
+        </div>
       </footer>
     </div>
   );
