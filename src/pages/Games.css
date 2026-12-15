@@ -1096,7 +1096,7 @@
 .pixel-play output { display:block; margin:14px auto; padding:12px; font:bold 1.35rem monospace; background:#253d34; color:#f8edca; }
 .pixel-actions,.pixel-rack { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:12px 0; }
 .pixel-actions button,.pixel-play > button { padding-inline:14px; }
-.stamp-grid { display:grid; grid-template-columns:34px repeat(5,minmax(0,1fr)); max-width:345px; margin:0 auto 16px; gap:2px; }
+.stamp-grid { display:grid; grid-template-columns:44px repeat(5,minmax(0,1fr)); max-width:345px; margin:0 auto 16px; gap:2px; }
 .stamp-row { display:contents; }
 .stamp-grid .clue { white-space:pre; align-self:center; font:bold .9rem/1.1 monospace; color:#82422b; }
 .stamp-grid .met { color:#536b55; }
