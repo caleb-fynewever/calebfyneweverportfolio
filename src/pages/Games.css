@@ -1087,6 +1087,10 @@
 [data-game="word-spool"] .pixel-cover { background:#f0e5ec; color:#824d70; }
 [data-game="lantern-call"] .pixel-cover { background:#e3e9f3; color:#4d5f89; }
 [data-game="parcel-scale"] .pixel-cover { background:#f4e8d4; color:#896337; }
+[data-game="ridge-run"] .pixel-cover { background:#f3e2dc; color:#8c3f32; }
+@media (min-width: 681px) {
+  .games-catalog > .game-preview:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 .pixel-cover > div { display:grid; grid-template-columns:repeat(6,6px); }
 .pixel-cover i { height:6px; background:currentColor; }
 .pixel-play { background:#f6f5ea; border:2px solid #34473f; box-shadow:3px 3px #b6bfae; padding:clamp(12px,3vw,24px); text-align:center; color:#253e35; }
@@ -1136,3 +1140,70 @@
 .leaderboard-list li:first-child .lb-rank { background: #fae4a5; color: #503d18; }
 .lb-rank { text-align: center; padding: 4px 0; }
 .leaderboard-list li.is-me { box-shadow: inset 3px 0 #39664c; }
+
+/* Ridge Run pixel platformer */
+.ridge-play { display: grid; gap: 10px; }
+.ridge-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #253d34;
+  color: #f8edca;
+  font: 600 0.85rem 'DM Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+.ridge-hud strong { font-size: 1.15rem; color: #ffcf68; }
+.ridge-stage {
+  position: relative;
+  width: 100%;
+  border: 2px solid #253d34;
+  background: #e7ede0;
+  overflow: hidden;
+}
+.ridge-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  touch-action: none;
+}
+.ridge-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px;
+  background: rgba(37, 61, 52, 0.72);
+  color: #fffdf2;
+}
+.ridge-overlay p { margin: 0; font: 600 0.92rem 'DM Mono', monospace; }
+.pixel-play .ridge-start {
+  background: #ffcf68;
+  color: #253d34;
+  border-color: #253d34;
+  padding: 10px 18px;
+}
+.ridge-pad {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.ridge-dir { display: flex; gap: 8px; }
+.pixel-play .ridge-dir button { min-width: 56px; touch-action: none; user-select: none; }
+.pixel-play .ridge-jump { min-width: 104px; background: #253d34; color: #f8edca; touch-action: none; user-select: none; }
+.ridge-splits {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  font: 600 0.78rem 'DM Mono', monospace;
+}
+.ridge-splits span { padding: 4px 8px; background: #e8ecdd; border: 1px solid #96a89b; }
+.ridge-splits span.is-best { background: #253d34; color: #ffcf68; border-color: #253d34; }

@@ -3,6 +3,7 @@ import { db, isBetterScore, runKey, useAccount } from './GameAccount';
 import Leaderboard, { formatTime } from './Leaderboard';
 import { dateLabel } from './dailyPuzzles';
 import PixelGame from './PixelGame';
+import RidgeRun from './RidgeRun';
 
 export function readRun(id, day, user, mode = 'daily') {
   try {
@@ -57,7 +58,9 @@ export default function DailyGame({ game, day }) {
     }
   }
 
-  const displayResult = run.draft?.done && (latestOutcome || run.lastResult || run.best);
+  const summaryOutcome = latestOutcome || run.lastResult || run.best;
+  const clockOutcome = game.maxAttempts ? (run.best || summaryOutcome) : summaryOutcome;
+  const displayResult = run.draft?.done && summaryOutcome;
 
   return (
     <section className="daily-panel" aria-labelledby="daily-title" data-game={game.id}>
@@ -75,16 +78,20 @@ export default function DailyGame({ game, day }) {
           <p>{game.help}</p>
         </details></>}
 
-      <PixelGame key={attempt} id={game.id} day={effectiveDay} draft={run.draft} onDraft={saveDraft} onFinish={handleFinish} />
+      {game.id === 'ridge-run' ? (
+        <RidgeRun key={attempt} day={effectiveDay} draft={run.draft} onDraft={saveDraft} onFinish={handleFinish} />
+      ) : (
+        <PixelGame key={attempt} id={game.id} day={effectiveDay} draft={run.draft} onDraft={saveDraft} onFinish={handleFinish} />
+      )}
 
       {displayResult && (
         <div className="daily-result">
           <p className="finish-date">{dateLabel(day)}</p>
-          <h3 role="status">{displayResult.title}</h3>
-          <div className="finish-clock" aria-label={`Final time ${displayResult.displayMetric}`}>{displayResult.displayMetric}</div>
-          <p>{formatTime(displayResult.elapsedSeconds)} elapsed · {displayResult.secondaryMetric}</p>
+          <h3 role="status">{summaryOutcome.title}</h3>
+          <div className="finish-clock" aria-label={`Final time ${clockOutcome.displayMetric}`}>{clockOutcome.displayMetric}</div>
+          <p>{game.maxAttempts ? summaryOutcome.detail : `${formatTime(summaryOutcome.elapsedSeconds)} elapsed · ${summaryOutcome.secondaryMetric}`}</p>
           <div className="result-actions">
-            {run.draft?.done && <button className="game-text-button" onClick={replay}>play again</button>}
+            {!game.maxAttempts && run.draft?.done && <button className="game-text-button" onClick={replay}>play again</button>}
             <button className="game-text-button" onClick={share}>copy result</button>
           </div>
           {shareText && <p className="share-status" role="status">{shareText}</p>}
