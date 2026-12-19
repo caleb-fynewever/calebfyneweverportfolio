@@ -129,7 +129,7 @@ function GamesPage() {
             </div>
 
             <div className="games-catalog">
-              {GAMES.map(({ id, title, category, description, supportsEndless }) => {
+              {GAMES.map(({ id, title, category, description, supportsEndless, maxAttempts }) => {
                 const run = readRun(id, day, user, 'daily');
                 const action = run?.draft?.done ? 'view result' : run?.draft ? 'resume' : 'play';
                 return (
@@ -149,6 +149,8 @@ function GamesPage() {
                       </button>
                       {run?.best ? (
                         <span className="preview-best">best: {run.best.displayMetric}</span>
+                      ) : maxAttempts ? (
+                        <span className="preview-mode-tag">{maxAttempts} daily runs</span>
                       ) : supportsEndless ? (
                         <span className="preview-mode-tag">daily + endless</span>
                       ) : (
