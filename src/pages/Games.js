@@ -1,6 +1,7 @@
 import { AccountProvider, AccountControls, useAccount } from '../components/games/GameAccount';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import PixelTitle from '../components/games/PixelTitle';
 import GameCover from '../components/games/GameCover';
 import DailyGame, { readRun } from '../components/games/DailyGame';
 import { dateLabel, dayNumber } from '../components/games/dailyPuzzles';
@@ -46,6 +47,8 @@ function GamesPage() {
   const playButtons = useRef({});
   const previousGame = useRef(null);
   const game = GAME_BY_ID[activeGame];
+  const catalog = game ? [] : GAMES.map(entry => ({ ...entry, run: readRun(entry.id, day, user) }));
+  const completed = catalog.filter(entry => entry.run?.draft?.done).length;
 
   useEffect(() => {
     if (activeGame) backButton.current?.focus();
@@ -61,6 +64,8 @@ function GamesPage() {
   }, []);
 
   useEffect(() => {
+    // Let a run that crosses midnight finish on its original board.
+    if (activeGame) return;
     const refresh = () => setToday(dayNumber());
     const timer = window.setInterval(refresh, 1000 * 30);
     window.addEventListener('focus', refresh);
@@ -68,7 +73,7 @@ function GamesPage() {
       window.clearInterval(timer);
       window.removeEventListener('focus', refresh);
     };
-  }, []);
+  }, [activeGame]);
 
   function toggleHoliday() {
     const next = !holiday;
@@ -95,67 +100,70 @@ function GamesPage() {
       </header>
 
       <main className={game ? 'games-main in-play' : 'games-main'}>
-        <div className="games-intro">
-          <h1>daily games</h1>
-        </div>
-
         {game ? (
           <div className="active-game">
-            <button ref={backButton} className="game-back" onClick={() => selectGame(null)}>all games</button>
+            <h1 className="arcade-sr">daily games</h1>
+            <button ref={backButton} className="game-back" onClick={() => selectGame(null)}><span aria-hidden="true">← </span> all games</button>
             {ready && (!user || name) ? (
-              <DailyGame key={`${user || 'guest'}-${game.id}-${day}`} game={game} day={day} />
+              <DailyGame key={`${user || 'guest'}-${game.id}-${day}`} game={game} day={day} onBack={() => selectGame(null)} />
             ) : (
               <p>{ready ? 'Choose a username above to save your progress.' : 'Loading saved progress…'}</p>
             )}
           </div>
         ) : (
           <>
-            <div className="arcade-date">
-              <label htmlFor="arcade-date">puzzle date:</label>
-              <select
-                id="arcade-date"
-                value={day}
-                onChange={event => {
-                  const selected = Number(event.target.value);
-                  setArchivedDay(selected === today ? null : selected);
-                }}
-              >
-                {Array.from({ length: 14 }, (_, offset) => (
-                  <option key={today - offset} value={today - offset}>
-                    {offset === 0 ? 'today' : dateLabel(today - offset)}
-                  </option>
-                ))}
-              </select>
+            <div className="games-intro">
+              <h1><PixelTitle>daily games</PixelTitle></h1>
+              <div className="arcade-date">
+                <div className="daily-count">
+                  <span aria-hidden="true">{catalog.map(entry => <i key={entry.id} className={entry.run?.best ? 'filled' : ''} />)}</span>
+                  {completed}/{catalog.length} complete
+                </div>
+                <label htmlFor="arcade-date" className="arcade-sr">puzzle date</label>
+                <select
+                  id="arcade-date"
+                  value={day}
+                  onChange={event => {
+                    const selected = Number(event.target.value);
+                    setArchivedDay(selected === today ? null : selected);
+                  }}
+                >
+                  {Array.from({ length: 14 }, (_, offset) => (
+                    <option key={today - offset} value={today - offset}>
+                      {offset === 0 ? 'Today · ' + dateLabel(today) : dateLabel(today - offset)}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <div className="games-catalog">
-              {GAMES.map(({ id, title, category, description, supportsEndless, maxAttempts }) => {
-                const run = readRun(id, day, user, 'daily');
+              {catalog.map(({ id, title, category, description, maxAttempts, sortDir, run }) => {
                 const action = run?.draft?.done ? 'view result' : run?.draft ? 'resume' : 'play';
                 return (
                   <section className="game-preview" key={id} data-game={id}>
                     <GameCover id={id} />
-                    <span className="game-category">{category}</span>
-                    <h2>{title}</h2>
-                    <p>{description}</p>
-                    <div className="preview-foot">
-                      <button
-                        ref={node => { playButtons.current[id] = node; }}
-                        className="game-primary"
-                        aria-label={`${action} · ${title}`}
-                        onClick={() => selectGame(id)}
-                      >
-                        {action}
-                      </button>
-                      {run?.best ? (
-                        <span className="preview-best">best: {run.best.displayMetric}</span>
-                      ) : maxAttempts ? (
-                        <span className="preview-mode-tag">{maxAttempts} daily runs</span>
-                      ) : supportsEndless ? (
-                        <span className="preview-mode-tag">daily + endless</span>
-                      ) : (
-                        <span className="preview-mode-tag">daily puzzle</span>
-                      )}
+                    <div className="preview-copy">
+                      <h2><PixelTitle>{title}</PixelTitle></h2>
+                      <span className="game-category">{category}</span>
+                      <p>{description}</p>
+                      <div className="preview-foot">
+                        <button
+                          ref={node => { playButtons.current[id] = node; }}
+                          className="game-primary"
+                          aria-label={`${action} · ${title}`}
+                          onClick={() => selectGame(id)}
+                        >
+                          {action} <span aria-hidden="true">▶</span>
+                        </button>
+                        {run?.best ? (
+                          <span className="preview-best">best: {run.best.displayMetric}</span>
+                        ) : maxAttempts ? (
+                          <span className="preview-mode-tag">{maxAttempts} daily runs</span>
+                        ) : (
+                          <span className="preview-mode-tag">{sortDir === 'asc' ? 'time trial' : 'high score'}</span>
+                        )}
+                      </div>
                     </div>
                   </section>
                 );
@@ -164,7 +172,7 @@ function GamesPage() {
           </>
         )}
 
-        <p className="games-disclosure">this is page was vibed thx codex</p>
+        <p className="games-disclosure">games refresh at midnight UTC · vibed with codex</p>
       </main>
 
       <footer className="games-footer">

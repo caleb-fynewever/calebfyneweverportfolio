@@ -1,9 +1,19 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { db, isBetterScore, runKey, useAccount } from './GameAccount';
-import Leaderboard, { formatTime } from './Leaderboard';
+import Leaderboard from './Leaderboard';
+import GameResult from './GameResult';
 import { dateLabel } from './dailyPuzzles';
+import PixelTitle from './PixelTitle';
 import PixelGame from './PixelGame';
 import RidgeRun from './RidgeRun';
+import RareBird from './RareBird';
+
+const players = {
+  'ridge-run': RidgeRun,
+  'rare-bird': RareBird,
+  'word-spool': PixelGame,
+  'stamp-works': PixelGame,
+};
 
 export function readRun(id, day, user, mode = 'daily') {
   try {
@@ -13,7 +23,7 @@ export function readRun(id, day, user, mode = 'daily') {
   }
 }
 
-export default function DailyGame({ game, day }) {
+export default function DailyGame({ game, day, onBack }) {
   const { user } = useAccount();
   const mode = 'daily';
   const key = runKey(game.id, day, user);
@@ -22,7 +32,11 @@ export default function DailyGame({ game, day }) {
   const [shareText, setShareText] = useState('');
   const [syncError, setSyncError] = useState(false);
   const [latestOutcome, setLatestOutcome] = useState(null);
-  const effectiveDay = day;
+  const Player = players[game.id];
+  const heading = useRef(null);
+  useEffect(() => {
+    if (attempt) heading.current?.focus();
+  }, [attempt]);
   useEffect(() => {
     if (!run.savedAt) return;
     try { localStorage.setItem(key, JSON.stringify(run)); } catch { /* Play offline. */ }
@@ -40,8 +54,18 @@ export default function DailyGame({ game, day }) {
       lastResult: outcome, savedAt: Date.now()
     }));
   }, [game.sortDir]);
+  function complete(draft, score, title, secondaryMetric, summary) {
+    const displayMetric = score + ' pts';
+    saveDraft({ ...draft, done: true });
+    handleFinish({
+      title, primaryScore: score, displayMetric, secondaryMetric,
+      elapsedSeconds: Math.min(1296000, Math.max(0, Math.round((Date.now() - run.started) / 1000))),
+      share: displayMetric + '\n' + summary,
+    });
+  }
+
   function replay() {
-    setRun(prev => ({ ...prev, draft: null, savedAt: Date.now() }));
+    setRun(prev => ({ ...prev, started: Date.now(), draft: null, savedAt: Date.now() }));
     setLatestOutcome(null); setShareText(''); setAttempt(n => n + 1);
   }
 
@@ -59,18 +83,14 @@ export default function DailyGame({ game, day }) {
   }
 
   const summaryOutcome = latestOutcome || run.lastResult || run.best;
-  const clockOutcome = game.maxAttempts ? (run.best || summaryOutcome) : summaryOutcome;
   const displayResult = run.draft?.done && summaryOutcome;
 
   return (
     <section className="daily-panel" aria-labelledby="daily-title" data-game={game.id}>
-      <div className="panel-top">
-        <div>
-          <p className="daily-category">{game.category}</p>
-          <h2 id="daily-title" className="module-title">{game.title}</h2>
-        </div>
-
-      </div>
+      <header className="panel-top">
+        <h2 id="daily-title" className="module-title" ref={heading} tabIndex={-1}><PixelTitle>{game.title}</PixelTitle></h2>
+        <p className="daily-category">{game.category} · {dateLabel(day)}</p>
+      </header>
 
       {!displayResult && <><p className="game-description">{game.rules}</p>
         <details className="arcade-help">
@@ -78,24 +98,15 @@ export default function DailyGame({ game, day }) {
           <p>{game.help}</p>
         </details></>}
 
-      {game.id === 'ridge-run' ? (
-        <RidgeRun key={attempt} day={effectiveDay} draft={run.draft} onDraft={saveDraft} onFinish={handleFinish} />
-      ) : (
-        <PixelGame key={attempt} id={game.id} day={effectiveDay} draft={run.draft} onDraft={saveDraft} onFinish={handleFinish} />
+      {!displayResult && (
+        <Player key={attempt} id={game.id} day={day} draft={run.draft} onDraft={saveDraft}
+          onFinish={handleFinish} onComplete={complete} />
       )}
 
       {displayResult && (
-        <div className="daily-result">
-          <p className="finish-date">{dateLabel(day)}</p>
-          <h3 role="status">{summaryOutcome.title}</h3>
-          <div className="finish-clock" aria-label={`Final time ${clockOutcome.displayMetric}`}>{clockOutcome.displayMetric}</div>
-          <p>{game.maxAttempts ? summaryOutcome.detail : `${formatTime(summaryOutcome.elapsedSeconds)} elapsed · ${summaryOutcome.secondaryMetric}`}</p>
-          <div className="result-actions">
-            {!game.maxAttempts && run.draft?.done && <button className="game-text-button" onClick={replay}>play again</button>}
-            <button className="game-text-button" onClick={share}>copy result</button>
-          </div>
-          {shareText && <p className="share-status" role="status">{shareText}</p>}
-        </div>
+        <GameResult game={game} day={day} draft={run.draft} outcome={summaryOutcome} best={run.best}
+          focusOnMount={Boolean(latestOutcome)} onReplay={game.maxAttempts ? undefined : replay}
+          onShare={share} onBack={onBack} shareText={shareText} />
       )}
 
       {syncError && (
@@ -104,7 +115,7 @@ export default function DailyGame({ game, day }) {
         </p>
       )}
 
-      <Leaderboard game={game} day={day} mode={mode} best={run.best} />
+      <Leaderboard game={game} day={day} mode={mode} best={run.best} showPersonalBest={!displayResult} />
     </section>
   );
 }

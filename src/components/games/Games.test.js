@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { MemoryRouter } from 'react-router-dom';
 import Games from '../../pages/Games';
@@ -16,7 +16,7 @@ import {
   PLAYER_W,
 } from './engines/ridgeRunEngine';
 
-test.each(['stamp-works','word-spool','parcel-scale'])('a complete daily %s run submits a timed result',id=>{
+test.each(['stamp-works','word-spool'])('a complete daily %s run submits a timed result',id=>{
   const finish=jest.fn();
   const pack=pixelPack(20800);
   render(<PixelGame id={id} day={20800} onDraft={()=>{}} onFinish={finish}/>);
@@ -29,48 +29,20 @@ test.each(['stamp-works','word-spool','parcel-scale'])('a complete daily %s run 
       for(const pair of word.match(/../g)) fireEvent.click(screen.getAllByRole('button',{name:pair}).find(b=>b.getAttribute('aria-pressed')==='false'));
       click('check word');
     }
-  } else {
-    for(const {weights,target,count} of pack.orders){
-      for(let mask=0;mask<1<<weights.length;mask++){
-        const chosen=weights.filter((_,i)=>mask & (1<<i));
-        if(chosen.length===count && chosen.reduce((a,b)=>a+b,0)===target){chosen.forEach(w=>click(w+' kg'));break;}
-      }
-      click('weigh parcels');
-    }
   }
   expect(finish).toHaveBeenCalledTimes(1);
   expect(finish.mock.calls[0][0].primaryScore).toBeGreaterThanOrEqual(1);
 });
 
-test('Lantern Call plays each signal before accepting the return sequence', () => {
-  jest.useFakeTimers();
-  try {
-    const finish = jest.fn();
-    render(<PixelGame id="lantern-call" day={20800} onDraft={() => {}} onFinish={finish} />);
-    for (const signal of pixelPack(20800).signals) {
-      fireEvent.click(screen.getByRole('button', {name: 'watch signal'}));
-      expect(screen.getByRole('button', {name: 'lantern 1'})).toBeDisabled();
-      act(() => jest.runAllTimers());
-      for (const pad of signal) {
-        fireEvent.click(screen.getByRole('button', {name: 'lantern ' + (pad + 1)}));
-      }
-    }
-    expect(finish).toHaveBeenCalledTimes(1);
-  } finally {
-    jest.useRealTimers();
-  }
-});
-
-test('each game gets a distinct playable challenge across ten years of editions', () => {
+test('each stamp and spool gets a distinct playable challenge across ten years of editions', () => {
   const first = Date.UTC(2026, 11, 11) / 86400000;
-  const seen = Array.from({length:4}, () => new Set());
+  const seen = Array.from({length:2}, () => new Set());
   for (let day = first; day < first + 3653; day++) {
-    const {stamp, spool, signals, orders} = pixelPack(day);
-    const signatures = [stamp.rows, spool.map(p => p.word), signals,
-      orders.map(p => [...p.weights].sort((a,b) => a-b))];
+    const {stamp, spool} = pixelPack(day);
+    const signatures = [stamp.rows, spool.map(p => p.word)];
     signatures.forEach((signature,i) => seen[i].add(JSON.stringify(signature)));
   }
-  expect(seen.map(set => set.size)).toEqual([3653,3653,3653,3653]);
+  expect(seen.map(set => set.size)).toEqual([3653,3653]);
   expect(pixelPack(first)).toEqual(pixelPack(first));
 });
 
@@ -157,7 +129,7 @@ test('Ridge Run generates consistent daily courses and physics handles jump, spr
   }));
 });
 
-test('Games catalog lists all 5 games including ridge run with 3 daily runs and enforces 3-attempt cap', () => {
+test('Games catalog lists all 4 games including ridge run with 3 daily runs and enforces 3-attempt cap', () => {
   localStorage.clear();
   jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
   jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => null);
@@ -168,8 +140,11 @@ test('Games catalog lists all 5 games including ridge run with 3 daily runs and 
     </MemoryRouter>,
   );
 
-  expect(screen.getAllByRole('button', { name: /^play · /i })).toHaveLength(5);
+  expect(screen.getAllByRole('button', { name: /^play · /i })).toHaveLength(4);
   expect(screen.getByText('3 daily runs')).toBeInTheDocument();
+  for (const title of ['rare bird', 'ridge run', 'word spool', 'stamp works']) {
+    expect(screen.getByRole('button', { name: 'play · ' + title })).toBeInTheDocument();
+  }
 
   // Persist a completed 3-attempt DailyGame draft and verify replay is locked out.
   const day = 20806;
@@ -200,6 +175,7 @@ test('Games catalog lists all 5 games including ridge run with 3 daily runs and 
 
   render(<DailyGame game={GAME_BY_ID['ridge-run']} day={day} />);
   expect(screen.getByLabelText('Final time 0:14.95')).toBeInTheDocument();
+  expect(screen.getByText('run 2 · fastest')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'play again' })).toBeNull();
   expect(screen.queryByRole('button', { name: /start attempt/i })).toBeNull();
   jest.restoreAllMocks();
