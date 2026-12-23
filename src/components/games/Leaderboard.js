@@ -15,7 +15,7 @@ export function formatCentis(centis) {
   return `${mins}:${String(secs).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
 }
 
-export default function Leaderboard({ game, day, mode = 'daily', best }) {
+export default function Leaderboard({ game, day, mode = 'daily', best, showPersonalBest = true }) {
   const { user, name } = useAccount();
   const [rows, setRows] = useState(null);
   const [message, setMessage] = useState('');
@@ -105,7 +105,7 @@ export default function Leaderboard({ game, day, mode = 'daily', best }) {
         )}
       </div>
 
-      {best && <div className="lb-personal"><span>your best on this puzzle</span><b>{best.displayMetric}</b></div>}
+      {best && showPersonalBest && <div className="lb-personal"><span>your best on this puzzle</span><b>{best.displayMetric}</b></div>}
       {!db ? (
         <p>global rankings are offline sorry</p>
       ) : (
@@ -136,7 +136,7 @@ export default function Leaderboard({ game, day, mode = 'daily', best }) {
               })}
             </ol>
           ) : (
-            <p>no times posted yet. be the first!</p>
+            <p>no {game.sortDir === 'asc' ? 'times' : 'scores'} posted yet. be the first!</p>
           )}
           {user && name && best && failed && (
             <button className="lb-retry" onClick={() => setAttempt(n => n + 1)}>retry sync</button>

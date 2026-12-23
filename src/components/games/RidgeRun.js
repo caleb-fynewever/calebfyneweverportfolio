@@ -483,8 +483,8 @@ export default function RidgeRun({ day, draft, onDraft, onFinish }) {
   const attemptNumber = Math.min(MAX_ATTEMPTS, attempts.length + 1);
 
   return (
-    <div className="pixel-play ridge-play">
-      <div className="ridge-hud">
+    <div className="game-stage ridge-play">
+      <div className="arcade-hud ridge-hud">
         <span>attempt {attemptNumber}/{MAX_ATTEMPTS}</span>
         <strong>{formatCentis(liveCentis)}</strong>
         <span>{bestSoFar != null ? `best ${formatCentis(bestSoFar)}` : `falls ${fallsCount}`}</span>
@@ -507,7 +507,7 @@ export default function RidgeRun({ day, draft, onDraft, onFinish }) {
             ) : (
               <p>fastest time of 3 daily attempts wins</p>
             )}
-            <button type="button" className="ridge-start" onClick={startAttempt}>
+            <button type="button" className="game-primary ridge-start" onClick={startAttempt}>
               start attempt {attemptNumber} of {MAX_ATTEMPTS}
             </button>
           </div>
@@ -516,10 +516,10 @@ export default function RidgeRun({ day, draft, onDraft, onFinish }) {
 
       <div className="ridge-pad" role="group" aria-label="Platformer controls">
         <div className="ridge-dir">
-          <button type="button" aria-label="Move left" {...bindTouch('left')}>◀</button>
-          <button type="button" aria-label="Move right" {...bindTouch('right')}>▶</button>
+          <button type="button" className="game-secondary" aria-label="Move left" {...bindTouch('left')}>◀</button>
+          <button type="button" className="game-secondary" aria-label="Move right" {...bindTouch('right')}>▶</button>
         </div>
-        <button type="button" className="ridge-jump" aria-label="Jump" {...bindTouch('jump')}>
+        <button type="button" className="game-primary ridge-jump" aria-label="Jump" {...bindTouch('jump')}>
           jump
         </button>
       </div>

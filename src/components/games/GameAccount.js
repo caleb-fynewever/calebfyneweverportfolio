@@ -29,7 +29,7 @@ export function isMissingMigrationError(error) {
   if (!error) return false;
   const code = String(error.code || '');
   const msg = String(error.message || '');
-  return code === '42P01' || code === 'PGRST205' || code === 'PGRST202' || (code === '23514' && /game_scores_(game_id_check|check)/i.test(msg));
+  return code === '42P01' || code === 'PGRST205' || code === 'PGRST202' || (code === '23514' && /game_(scores|progress)_(game_id_check|sort_dir_check|check)/i.test(msg));
 }
 
 export function scoreRow(user, gameId, day, mode, result) {

@@ -28,13 +28,7 @@ function legacyPack(day) {
     const extras = shuffle(['AL', 'OP', 'ST', 'IV', 'OR', 'UN', 'ME'].filter(pair => !pairs.includes(pair)), rng);
     return { word, clue, parts: shuffle([...pairs, ...extras.slice(0, 2)], rng) };
   });
-  const signals = [3, 4, 5].map(n => Array.from({ length: n }, () => Math.floor(rng() * 4)));
-  const orders = [2, 3, 3].map((count, i) => {
-    const weights = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], rng).slice(0, 5 + i);
-    const target = shuffle(weights, rng).slice(0, count).reduce((a, b) => a + b, 0);
-    return { weights, target, count };
-  });
-  return { spool, signals, orders, stamp: legacyStamp(day) };
+  return { spool, stamp: legacyStamp(day) };
 }
 
 // Published dates keep their original puzzles, drafts and leaderboard times.
@@ -72,16 +66,6 @@ export function stampPuzzle(day) {
   };
 }
 
-function weightSets(size) {
-  const sets = [];
-  function collect(prefix, start) {
-    if (prefix.length === size) { sets.push(prefix); return; }
-    for (let n = start; n <= 12 - (size - prefix.length) + 1; n++) collect([...prefix, n], n + 1);
-  }
-  collect([], 1);
-  return sets;
-}
-const parcels = [5, 6, 7].map(weightSets);
 const dailyWords = [...words,
 ['ANCHOR', 'What keeps a boat from drifting'], ['BAMBOO', 'Tall grass eaten by pandas'],
 ['BEACON', 'Light that guides ships'], ['BOTTLE', 'Container with a neck'],
@@ -121,13 +105,5 @@ export function pixelPack(day) {
     const decoy = options[wordDigits[i + 3]];
     return { word, clue, parts: shuffle([...pairs, decoy, options[options.length - 1]], rng) };
   });
-  const flashes = digits(index, Array(12).fill(4), 6480559, 5348721);
-  const signals = [flashes.slice(0, 3), flashes.slice(3, 7), flashes.slice(7)];
-  const orders = digits(index, parcels.map(sets => sets.length), 104729, 74321).map((choice, i) => {
-    const weights = shuffle(parcels[i][choice], rng);
-    const count = i ? 3 : 2;
-    const target = shuffle(weights, rng).slice(0, count).reduce((sum, n) => sum + n, 0);
-    return { weights, count, target };
-  });
-  return { stamp: stampPuzzle(day), spool, signals, orders };
+  return { stamp: stampPuzzle(day), spool };
 }
