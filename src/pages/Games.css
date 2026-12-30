@@ -239,6 +239,7 @@
   box-shadow: 2px 3px var(--ink);
 }
 .game-secondary { background: var(--sheet); }
+a.game-primary { display: inline-flex; align-items: center; text-decoration: none; }
 .game-primary span { font-size: .74rem; padding-left: 8px; }
 .game-preview .game-primary::after { content: ''; position: absolute; inset: 0; }
 .games-page button:disabled { opacity: .54; }

@@ -26,7 +26,7 @@ function GamesPage() {
   const [returned] = useState(() => {
     try {
       const entry = JSON.parse(sessionStorage.getItem('cf-login-return'));
-      return GAME_BY_ID[entry?.id] && Number.isInteger(entry.day) && entry.day <= dayNumber() && entry.day >= dayNumber() - 13
+      return GAME_BY_ID[entry?.id] && !GAME_BY_ID[entry.id].url && Number.isInteger(entry.day) && entry.day <= dayNumber() && entry.day >= dayNumber() - 13
         ? entry
         : null;
     } catch {
@@ -47,8 +47,9 @@ function GamesPage() {
   const playButtons = useRef({});
   const previousGame = useRef(null);
   const game = GAME_BY_ID[activeGame];
-  const catalog = game ? [] : GAMES.map(entry => ({ ...entry, run: readRun(entry.id, day, user) }));
-  const completed = catalog.filter(entry => entry.run?.draft?.done).length;
+  const catalog = game ? [] : GAMES.map(entry => ({ ...entry, run: entry.url ? null : readRun(entry.id, day, user) }));
+  const localGames = catalog.filter(entry => !entry.url);
+  const completed = localGames.filter(entry => entry.run?.draft?.done).length;
 
   useEffect(() => {
     if (activeGame) backButton.current?.focus();
@@ -116,8 +117,8 @@ function GamesPage() {
               <h1><PixelTitle>daily games</PixelTitle></h1>
               <div className="arcade-date">
                 <div className="daily-count">
-                  <span aria-hidden="true">{catalog.map(entry => <i key={entry.id} className={entry.run?.best ? 'filled' : ''} />)}</span>
-                  {completed}/{catalog.length} complete
+                  <span aria-hidden="true">{localGames.map(entry => <i key={entry.id} className={entry.run?.best ? 'filled' : ''} />)}</span>
+                  {completed}/{localGames.length} complete
                 </div>
                 <label htmlFor="arcade-date" className="arcade-sr">puzzle date</label>
                 <select
@@ -138,8 +139,9 @@ function GamesPage() {
             </div>
 
             <div className="games-catalog">
-              {catalog.map(({ id, title, category, description, maxAttempts, sortDir, run }) => {
+              {catalog.map(({ id, title, category, description, maxAttempts, sortDir, run, url }) => {
                 const action = run?.draft?.done ? 'view result' : run?.draft ? 'resume' : 'play';
+                const Play = url ? 'a' : 'button';
                 return (
                   <section className="game-preview" key={id} data-game={id}>
                     <GameCover id={id} />
@@ -148,15 +150,17 @@ function GamesPage() {
                       <span className="game-category">{category}</span>
                       <p>{description}</p>
                       <div className="preview-foot">
-                        <button
+                        <Play
                           ref={node => { playButtons.current[id] = node; }}
                           className="game-primary"
                           aria-label={`${action} · ${title}`}
-                          onClick={() => selectGame(id)}
+                          {...(url ? { href: url } : { onClick: () => selectGame(id) })}
                         >
                           {action} <span aria-hidden="true">▶</span>
-                        </button>
-                        {run?.best ? (
+                        </Play>
+                        {url ? (
+                          <span className="preview-mode-tag">{new URL(url).hostname}</span>
+                        ) : run?.best ? (
                           <span className="preview-best">best: {run.best.displayMetric}</span>
                         ) : maxAttempts ? (
                           <span className="preview-mode-tag">{maxAttempts} daily runs</span>

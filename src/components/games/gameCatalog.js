@@ -1,6 +1,6 @@
 export const GAMES = [
   {
-    id: 'rare-bird', title: 'rare bird', category: 'trivia', sortDir: 'desc',
+    id: 'rare-bird', title: 'rarebeak', url: 'https://rarebeak.com/', category: 'trivia', sortDir: 'desc',
     description: 'Find unusual answers to five prompts. Make your rare letters count.',
     rules: 'Name something in each category and try to use the bonus letters.',
     help: 'Each distinct letter scores once per answer. J, Q, X and Z earn 10 each. Other letters earn 3 each. Each highlighted letter adds 15 more. You can preview your points before locking in.',

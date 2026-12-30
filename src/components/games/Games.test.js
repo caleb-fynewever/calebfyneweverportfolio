@@ -140,9 +140,11 @@ test('Games catalog lists all 4 games including ridge run with 3 daily runs and 
     </MemoryRouter>,
   );
 
-  expect(screen.getAllByRole('button', { name: /^play · /i })).toHaveLength(4);
+  expect(screen.getByRole('link', { name: 'play · rarebeak' })).toHaveAttribute('href', 'https://rarebeak.com/');
+  expect(screen.getByText('0/3 complete')).toBeInTheDocument();
+  expect(screen.getAllByRole('button', { name: /^play · /i })).toHaveLength(3);
   expect(screen.getByText('3 daily runs')).toBeInTheDocument();
-  for (const title of ['rare bird', 'ridge run', 'word spool', 'stamp works']) {
+  for (const title of ['ridge run', 'word spool', 'stamp works']) {
     expect(screen.getByRole('button', { name: 'play · ' + title })).toBeInTheDocument();
   }
 

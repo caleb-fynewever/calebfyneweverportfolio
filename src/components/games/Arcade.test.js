@@ -57,7 +57,7 @@ test('Rare Bird saves a reveal, totals the five answers and preserves the best o
   fireEvent.click(screen.getByText('review your five answers'));
   expect(screen.getByText(rounds[0].best.name)).toBeVisible();
   click('play again');
-  expect(screen.getByRole('heading', { name: 'rare bird' })).toHaveFocus();
+  expect(screen.getByRole('heading', { name: 'rarebeak' })).toHaveFocus();
   for (let i = 0; i < 5; i++) {
     click('pass');
     click(i === 4 ? 'see results' : 'next prompt');
