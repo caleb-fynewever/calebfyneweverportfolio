@@ -1,43 +1,105 @@
+.projects-viewport .expandable-tile {
+    min-width: 0;
+    padding: 0.5rem var(--gutter);
+}
+
+.projects-viewport .expandable-tile + .expandable-tile::before {
+    content: "";
+    position: absolute;
+    inset: 0.5rem auto 0.5rem 0;
+    width: 1px;
+    background: var(--hairline);
+}
+
+.project-plus {
+    position: absolute;
+    top: 0.4rem;
+    right: var(--gutter);
+    opacity: 0.6;
+}
+
+.expandable-tile:has(> .expandable-trigger:is(:hover, :focus-visible))
+    > :is(.project-tile-title, .project-meta, .project-plus) {
+    color: var(--gold);
+    opacity: 1;
+}
+
+.project-meta,
+.project-featured,
+.expanded-link,
+.lang-list,
+.lang-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font: 500 0.72rem "DM Mono", monospace;
+}
+
+.project-meta {
+    gap: 0.6rem;
+    color: color-mix(in srgb, currentColor 72%, transparent);
+}
+
+.project-featured {
+    color: var(--gold);
+}
+
 .project-tile-title {
-    margin: 0;
-    color: var(--paper);
-    font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+    margin: 0.9rem 0 0.65rem;
     line-height: 1.15;
     letter-spacing: -0.04em;
+    font-size: clamp(1.35rem, 1.9vw, 1.65rem);
+    text-wrap: balance;
+}
+
+.project-description {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    opacity: 0.8;
+}
+
+.expandable-tile>.project-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+}
+
+.expandable-trigger {
+    color: inherit;
+}
+
+.tile-dialog .project-meta {
+    padding-right: 2rem;
 }
 
 .language-bar {
+    margin-top: 1.6rem;
     display: flex;
+    height: 0.35rem;
+    border-radius: 1rem;
     overflow: hidden;
-    width: 100%;
-    max-width: 13rem;
-    height: 0.3rem;
-    margin: 1.2rem auto 0.85rem;
-    border-radius: 100px;
-    background: color-mix(in srgb, var(--paper) 25%, transparent);
-}
-
-.lang-segment {
-    height: 100%;
-    flex-shrink: 0;
 }
 
 .lang-list {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.35rem 0.65rem;
-    margin: 0;
-    padding: 0;
-    color: color-mix(in srgb, var(--paper) 70%, transparent);
-    font: 400 0.63rem "DM Mono", monospace;
     list-style: none;
+    padding: 0;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
 }
 
-.lang-dot {
-    display: inline-block;
-    width: 0.4rem;
-    height: 0.4rem;
-    margin-right: 0.25rem;
+.lang-list span {
+    width: 0.5rem;
+    height: 0.5rem;
     border-radius: 50%;
+}
+
+.expanded-link {
+    width: fit-content;
+    margin-top: 2rem;
+    color: var(--ink);
+    font-size: 0.875rem;
+    text-underline-offset: 0.25em;
 }

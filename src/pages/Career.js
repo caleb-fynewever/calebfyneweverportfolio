@@ -1,5 +1,3 @@
-import "./Career.css";
-
 const experience = [
   { period: "summer '26", role: "WISE Intern - Device Embedded Systems", company: "Medtronic PLC · Mounds View, MN", detail: "" },
   { period: "'23 - '26", role: "Programming Captain", company: "FRC 2052 · KnightKrawler", detail: "Led the programming team in developing and maintaining the robot's codebase over 3 seasons." },
