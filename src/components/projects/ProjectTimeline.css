@@ -1,0 +1,123 @@
+.projects-timeline {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 2rem var(--gutter) 0;
+    font: 400 0.8rem "DM Mono", monospace;
+    user-select: none;
+}
+
+.project-scrubber {
+    position: relative;
+    z-index: 1;
+    height: 68px;
+    touch-action: pan-y;
+    cursor: ew-resize;
+}
+
+.project-scrubber::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 10px;
+    height: 1px;
+    background: var(--hairline);
+}
+
+.project-point,
+.project-cursor {
+    position: absolute;
+    bottom: 10px;
+    transform: translate(-50%, 50%);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #a5afb6;
+}
+
+.project-cursor {
+    pointer-events: none;
+    outline: 1px solid var(--gold);
+    outline-offset: 3px;
+    background: var(--gold);
+}
+
+.project-pin {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: grid;
+    justify-items: center;
+    color: var(--gold);
+}
+
+.project-pin::after {
+    content: "";
+    width: 1px;
+    height: 15px;
+    margin-top: 3px;
+    background: currentColor;
+}
+
+.project-pin time {
+    grid-row: 1;
+    padding-bottom: 3px;
+    font-size: 0.7rem;
+}
+
+.project-years {
+    display: flex;
+    margin-top: -10px;
+}
+
+.project-years span {
+    flex: 1;
+    position: relative;
+    padding-top: 0.9rem;
+    text-align: center;
+    color: color-mix(in srgb, var(--paper) 65%, transparent);
+}
+
+.project-years span::before,
+.project-years span:last-child::after {
+    content: "";
+    position: absolute;
+    top: -9px;
+    left: 0;
+    width: 1px;
+    height: 18px;
+    background: var(--hairline);
+    pointer-events: none;
+}
+
+.project-years span:last-child::after {
+    left: 100%;
+}
+
+.project-years span[aria-current] {
+    color: var(--gold);
+}
+
+@container (max-width: 42rem) {
+    .projects-timeline {
+        grid-column: 1 / -1;
+        margin: 2rem 1.5rem 0;
+    }
+
+    .project-point,
+    .project-cursor {
+        width: 4px;
+        height: 4px;
+    }
+
+    .project-cursor {
+        outline-offset: 1px;
+    }
+
+    .project-scrubber {
+        height: 52px;
+    }
+
+    .project-pin time {
+        display: none;
+    }
+}

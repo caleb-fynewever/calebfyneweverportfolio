@@ -22,7 +22,7 @@ function NavBar() {
   return <header className="site-header">
     <button className="wordmark" onClick={() => scrollToSection("top")} aria-label="Back to top">CF</button>
     <nav className="site-nav" aria-label="Main navigation">
-      <button onClick={() => scrollToSection("projects")}>Work</button>
+      <button onClick={() => scrollToSection("projects")}>Projects</button>
       <button onClick={() => scrollToSection("career")}>Career</button>
       <Link to="/games">Games</Link>
     </nav>

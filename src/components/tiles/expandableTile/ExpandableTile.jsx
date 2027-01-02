@@ -1,30 +1,38 @@
-import React, { useState } from "react";
+import { useRef } from "react";
+import { X } from "lucide-react";
 import "./ExpandableTile.css";
-import Tile from "../tile/Tile";
 
-export default function ExpandableTile({ content, expandedContent }) {
-  const [isOpen, setIsOpen] = useState(false);
+export default function ExpandableTile({ label, content, expandedContent, onSelect, selected }) {
+  const dialog = useRef(null);
 
   return (
-    <div>
-      <div onClick={() => setIsOpen(true)} className="expandable-tile">
-        <Tile content={content} />
-      </div>
-
-      {isOpen && (
-        <div onClick={() => setIsOpen(false)} className="popup-window">
-          <div
-            role="dialog"
-            aria-modal="true"
-            onClick={(e) => e.stopPropagation()}
-            className="popup"
-          >
-            <p> more content coming soon, here's a link for the project though: </p>
-            {expandedContent}
-            <button type="button" className="close-button" onClick={() => setIsOpen(false)}>✕</button>
-          </div>
+    <article className="expandable-tile" aria-current={selected ? "true" : undefined}>
+      {content}
+      <button
+        type="button"
+        className="expandable-trigger"
+        aria-label={`View ${label}`}
+        aria-haspopup="dialog"
+        onClick={() => {
+          onSelect();
+          dialog.current.showModal();
+        }}
+      />
+      <dialog
+        ref={dialog}
+        aria-label={label}
+        className="tile-dialog"
+        onClick={event => {
+          if (event.target === dialog.current) dialog.current.close();
+        }}
+      >
+        <div className="tile-dialog-body">
+          <button type="button" aria-label="Close" className="close-button" onClick={() => dialog.current.close()}>
+            <X size={21} />
+          </button>
+          {expandedContent}
         </div>
-      )}
-    </div>
+      </dialog>
+    </article>
   );
 }

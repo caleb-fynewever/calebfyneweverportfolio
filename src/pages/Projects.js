@@ -1,24 +1,48 @@
-import "./Projects.css";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import buildTimeline from "../components/projects/buildTimeline";
+import ProjectTimeline from "../components/projects/ProjectTimeline";
+import useProjectCarousel from "../components/projects/useProjectCarousel";
 import ProjectTile from "../components/tiles/projectTile/ProjectTile";
+import projectData from "./projectData";
+import "./Projects.css";
 
-const projects = [
-  ["Gopher Motorsports - SWM Board Design + Firmware", { C: 96.5, Other: 3.5 }, "https://github.com/gopher-motorsports/steering_wheel_module_27"],
-  ["UMN 0->1 Hackathon", { TypeScript: 88.9, CSS: 6.4, PLpgSQL: 2.9, JavaScript: 1.8 }, "https://github.com/caleb-fynewever/wego-0-1-Hackathon"],
-  ["Medtronic Hackathon", { Python: 90.3, "C++": 9.7 }, "https://github.com/silvercube227/mdthack"],
-  ["Portfolio Website", { JavaScript: 74.6, CSS: 16.1, HTML: 9.3 }, "https://calebfynewever.com/"],
-  ["Portfolio Website Games", { JavaScript: 74.6, CSS: 16.1, HTML: 9.3 }, "https://calebfynewever.com/games"],
-  ["AprilTag Detection using OpenCV", { Python: 100 }, "https://github.com/caleb-fynewever/aprilTagOnRaspi"],
-  ["LED Controller", { "C++": 84.6, C: 15.4 }, "https://github.com/frc2052/CicadaLEDS"],
-  ["FRC 2026 Rebuilt", { Java: 100 }, "https://github.com/frc2052/2026-Rebuilt"],
-  ["FRC 2025 Reefscape", { Java: 100 }, "https://github.com/frc2052/2025-Reefscape"],
-  ["FRC 2024 Crescendo", { Java: 95.6, Python: 3, "C++": 1.2, C: 0.2 }, "https://github.com/frc2052/2024-Crescendo"],
-  ["FRC 2023 Charged Up", { Java: 98.6, "C++": 1.2, C: 0.2 }, "https://github.com/frc2052/2023-ChargedUp"],
-];
+const { projects, years } = buildTimeline(projectData);
 
-function Projects() {
-  return <div className="projects-section">{projects.map(([projectTitle, languages, expandedContent]) =>
-    <ProjectTile key={projectTitle} projectTitle={projectTitle} languages={languages} expandedContent={expandedContent} />)}
-  </div>;
+export default function Projects() {
+  const { viewportRef, cursorRef, selected, atEnd, select, step, followScroll } = useProjectCarousel(projects);
+  if (!projects.length) return null;
+
+  return (
+    <div className="projects-carousel" role="region" aria-label="Projects" aria-roledescription="carousel">
+      <button type="button" className="projects-arrow" onClick={() => step(-1)} aria-label="Previous project">
+        <ChevronLeft size={30} strokeWidth={1.5} aria-hidden="true" />
+      </button>
+      <div className="projects-viewport" ref={viewportRef} onScroll={followScroll} tabIndex={-1}>
+        {projects.map((project, index) => (
+          <ProjectTile
+            key={project.externalLink}
+            project={project}
+            selected={index === selected}
+            onSelect={() => select(index)}
+          />
+        ))}
+      </div>
+      <button type="button" className="projects-arrow" onClick={() => step(1)} aria-label="Next project">
+        <ChevronRight size={30} strokeWidth={1.5} aria-hidden="true" />
+      </button>
+      <ProjectTimeline projects={projects} years={years} cursorRef={cursorRef} selected={selected} onSelect={select} />
+      {atEnd && (
+        <button
+          className="projects-return"
+          type="button"
+          onClick={() => {
+            select(0, "auto");
+            viewportRef.current.focus({ preventScroll: true });
+          }}
+        >
+          scroll back :)
+        </button>
+      )}
+    </div>
+  );
 }
-
-export default Projects;
